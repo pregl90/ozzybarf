@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ozzy BARF">
+<meta name="theme-color" content="#1d4ed8">
+<title>Ozzy BARF App</title>
+<style>
+:root{
+  --blue:#1d4ed8;--blue-lt:#dbeafe;--green:#15803d;--green-lt:#dcfce7;
+  --teal:#0f766e;--teal-lt:#ccfbf1;--amber:#92400e;--amber-lt:#fef3c7;
+  --orange:#c2410c;--orange-lt:#ffedd5;--red:#b91c1c;--red-lt:#fee2e2;
+  --purple:#6d28d9;--purple-lt:#ede9fe;--gray:#6b7280;--gray-lt:#f3f4f6;
+  --gray-md:#e5e7eb;--dark:#111827;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f3f4f6;color:var(--dark);}
+.app{display:flex;flex-direction:column;height:100%;}
+.topbar{background:var(--blue);color:white;padding:calc(var(--safe-top)+10px) 16px 10px;flex-shrink:0;}
+.topbar h1{font-size:18px;font-weight:700;}
+.topbar .sub{font-size:11px;opacity:0.75;margin-top:2px;}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(var(--safe-bot)+62px);}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--gray-md);display:flex;padding-bottom:var(--safe-bot);z-index:100;}
+.tabbtn{flex:1;padding:7px 2px 5px;font-size:8.5px;font-weight:600;color:var(--gray);text-align:center;cursor:pointer;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.tabbtn .ico{font-size:18px;}
+.tabbtn.active{color:var(--blue);}
+.tab{display:none;}.tab.active{display:block;}
+.card{background:white;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.09);}
+.card-title{font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;}
+.wo-display{background:var(--blue-lt);border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.wo-left .wo-label{font-size:12px;color:var(--blue);font-weight:600;}
+.wo-left .wo-dates{font-size:10px;color:var(--blue);opacity:0.75;margin-top:2px;}
+.wo-val{font-size:28px;font-weight:900;color:var(--blue);}
+.ig{display:flex;flex-direction:column;gap:4px;}
+.ig label{font-size:11px;font-weight:600;color:var(--gray);}
+.ig input{font-size:26px;font-weight:800;text-align:center;border:2px solid var(--gray-md);border-radius:10px;padding:9px 6px;color:var(--blue);background:var(--blue-lt);width:100%;outline:none;-webkit-appearance:none;}
+.ig input:focus{border-color:var(--blue);}
+.ig .unit{font-size:10px;color:var(--gray);text-align:center;margin-top:2px;}
+/* Settings inputs */
+.si{display:flex;flex-direction:column;gap:3px;margin-bottom:12px;}
+.si label{font-size:11px;font-weight:600;color:var(--gray);}
+.si input,.si select,.si textarea{border:1.5px solid var(--gray-md);border-radius:8px;padding:9px 10px;font-size:14px;font-weight:500;color:var(--dark);width:100%;outline:none;background:white;-webkit-appearance:none;font-family:inherit;}
+.si input:focus,.si select:focus,.si textarea:focus{border-color:var(--blue);}
+.si textarea{resize:none;font-size:13px;}
+.si .hint{font-size:10px;color:var(--gray);margin-top:2px;}
+.si select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;}
+.section-label{font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.06em;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--gray-md);}
+.barf-option{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--gray-md);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:border-color 0.15s,background 0.15s;}
+.barf-option.selected{border-color:var(--blue);background:var(--blue-lt);}
+.barf-option .bo-name{font-size:14px;font-weight:600;flex:1;}
+.barf-option .bo-sub{font-size:11px;color:var(--gray);}
+.barf-option .bo-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray-md);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;}
+.barf-option.selected .bo-check{background:var(--blue);border-color:var(--blue);color:white;}
+/* Buttons */
+.btn-row{display:flex;gap:8px;margin-top:10px;align-items:stretch;}
+.btn{display:flex;align-items:center;justify-content:center;gap:5px;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;transition:transform 0.1s,opacity 0.1s;}
+.btn:active{transform:scale(0.97);opacity:0.85;}
+.btn-blue{background:var(--blue);color:white;width:100%;}
+.btn-green{background:var(--green);color:white;flex:1;}
+.btn-red{background:var(--red);color:white;padding:13px 14px;border-radius:10px;font-size:13px;font-weight:700;border:none;cursor:pointer;flex-shrink:0;transition:transform 0.1s,opacity 0.1s;}
+.btn-red:active{transform:scale(0.97);opacity:0.85;}
+.btn-saved{background:var(--gray-md);color:var(--gray);flex:1;pointer-events:none;}
+.badge{border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;text-align:center;margin-top:8px;}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.metric{background:var(--gray-lt);border-radius:10px;padding:10px;text-align:center;}
+.metric-val{font-size:22px;font-weight:800;color:var(--dark);}
+.metric-lbl{font-size:10px;color:var(--gray);margin-top:1px;}
+.metric-sub{font-size:9px;color:#9ca3af;}
+.meals{border-radius:10px;overflow:hidden;border:1px solid var(--gray-lt);}
+.mr{display:grid;grid-template-columns:78px 1fr 50px;align-items:center;border-bottom:1px solid var(--gray-lt);}
+.mr:last-child{border-bottom:none;}
+.mt{padding:9px 8px;font-size:10px;font-weight:700;color:var(--gray);background:#fafafa;}
+.mw{padding:9px 8px;font-size:12px;color:var(--dark);line-height:1.3;}
+.mg{padding:9px 5px;font-size:13px;font-weight:800;color:var(--blue);text-align:right;}
+.special-box{background:var(--amber-lt);border-radius:8px;padding:9px 11px;margin-top:8px;border-left:3px solid var(--amber);}
+.special-title{font-size:10px;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:5px;}
+.special-item{font-size:12px;color:var(--amber);margin-bottom:3px;padding-left:10px;position:relative;}
+.special-item::before{content:"•";position:absolute;left:0;}
+.special-item:last-child{margin-bottom:0;}
+.al{border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;margin-bottom:10px;}
+.a-blue{background:var(--blue-lt);color:#1e40af;border-left:3px solid var(--blue);}
+.a-green{background:var(--green-lt);color:var(--green);border-left:3px solid var(--green);}
+.a-teal{background:var(--teal-lt);color:var(--teal);border-left:3px solid var(--teal);}
+.a-amber{background:var(--amber-lt);color:var(--amber);border-left:3px solid var(--amber);}
+.a-red{background:var(--red-lt);color:var(--red);border-left:3px solid var(--red);font-weight:600;}
+.a-purple{background:var(--purple-lt);color:var(--purple);border-left:3px solid var(--purple);}
+.a-orange{background:var(--orange-lt);color:var(--orange);border-left:3px solid var(--orange);}
+.hist-inp{border:2px solid var(--gray-md);border-radius:10px;padding:9px;font-size:20px;font-weight:700;text-align:center;width:100%;-webkit-appearance:none;}
+.hist-inp:focus{border-color:var(--blue);outline:none;}
+canvas{width:100%!important;border-radius:8px;background:#fafafa;}
+.hi{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--gray-lt);}
+.hi:last-child{border-bottom:none;}
+.h-wo{font-size:11px;color:var(--gray);min-width:52px;}
+.h-kg{font-size:16px;font-weight:800;flex:1;text-align:center;}
+.h-zu{font-size:11px;font-weight:700;min-width:70px;text-align:right;}
+.h-del{font-size:18px;color:var(--red);cursor:pointer;padding:4px 6px;border-radius:6px;background:var(--red-lt);}
+.empty{text-align:center;color:#9ca3af;font-size:13px;padding:22px;}
+.ori-row{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid var(--gray-lt);font-size:12px;border-radius:4px;}
+.ori-row:last-child{border-bottom:none;}
+.ms-item{padding:10px 0;border-bottom:1px solid var(--gray-lt);}
+.ms-item:last-child{border-bottom:none;}
+.wp-day{margin-bottom:10px;border-radius:12px;overflow:hidden;border:1px solid var(--gray-lt);box-shadow:0 1px 4px rgba(0,0,0,0.06);}
+.wp-head{padding:10px 12px;font-size:13px;font-weight:700;}
+.wp-meal{display:grid;grid-template-columns:70px 1fr 52px;border-top:1px solid var(--gray-lt);}
+.wt{padding:7px 7px;font-size:10px;font-weight:700;color:var(--gray);background:#fafafa;}
+.ww{padding:7px 7px;font-size:11px;color:var(--dark);line-height:1.3;}
+.wg{padding:7px 4px;font-size:11px;font-weight:800;color:var(--blue);text-align:right;}
+.tr{padding:8px 0;border-bottom:1px solid var(--gray-lt);font-size:12px;}
+.tr:last-child{border-bottom:none;}
+.tr-lbl{font-size:9px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;}
+.saved-badge{display:inline-block;background:var(--green-lt);color:var(--green);font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:6px;}
+.toast{position:fixed;top:calc(var(--safe-top)+60px);left:50%;transform:translateX(-50%);background:#111827;color:white;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:opacity 0.2s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center;}
+.toast.show{opacity:1;}
+/* ══════ EINSTELLUNGEN — 3-Spalten Design ══════ */
+
+/* 3-Spalten Grid für Desktop-ähnliches Layout im Einstellungen-Tab */
+.set-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+
+/* Karten im Einstellungen-Tab */
+.set-card{background:white;border-radius:12px;padding:16px;box-shadow:0 2px 6px rgba(0,0,0,0.07);}
+.set-card-title{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--dark);padding-bottom:8px;border-bottom:1px solid var(--gray-lt);}
+
+/* Basis-Dropdown */
+.basis-sel{width:100%;padding:10px 12px;border:1.5px solid var(--gray-md);border-radius:9px;font-size:13px;font-weight:500;color:var(--dark);outline:none;background:white;-webkit-appearance:none;font-family:inherit;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;margin-bottom:12px;}
+.basis-sel:focus{border-color:var(--blue);}
+
+/* Matrix-Tabelle (links) */
+.set-matrix{width:100%;border-collapse:collapse;font-size:12px;}
+.set-matrix th{color:var(--gray);font-size:11px;font-weight:600;padding:7px 4px;text-align:center;border-bottom:2px solid var(--gray-md);}
+.set-matrix th:first-child{text-align:left;padding-left:2px;}
+.set-matrix td{padding:8px 4px;border-bottom:1px solid var(--gray-lt);text-align:center;vertical-align:middle;height:44px;}
+.set-matrix td:first-child{text-align:left;font-weight:500;font-size:12px;padding-left:2px;}
+.set-matrix tr:last-child td{border-bottom:none;}
+.slot-tog{cursor:pointer;font-size:20px;display:inline-block;padding:3px 5px;border-radius:8px;user-select:none;line-height:1;transition:background 0.15s,transform 0.1s;}
+.slot-tog.done{background:var(--green-lt);}
+.slot-tog:active{transform:scale(0.88);}
+.slot-emoji{font-size:18px;display:inline-block;line-height:1;}
+.slot-tog:active{transform:scale(0.88);}
+.slot-tog.done{background:var(--green-lt);}
+.set-hint{font-size:10px;color:var(--gray);margin-top:8px;}
+
+/* Pool-Items (mitte) */
+.pool-itm{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:8px;color:white;font-weight:600;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,0.1);margin-bottom:8px;}
+.pool-itm .gear{cursor:pointer;font-size:17px;padding:3px 5px;border-radius:5px;opacity:0.9;transition:opacity 0.15s;}
+.pool-itm .gear:active{opacity:1;}
+.pool-badge{display:inline-block;font-size:10px;background:rgba(255,255,255,0.3);padding:2px 7px;border-radius:4px;margin-left:6px;font-weight:500;}
+.add-pool{width:100%;padding:12px;background:white;border:1.5px dashed var(--gray-md);color:var(--gray);border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;font-family:inherit;transition:all 0.15s;margin-top:4px;}
+.add-pool:active{border-color:var(--blue);color:var(--blue);background:var(--blue-lt);}
+
+/* Matrix rechts (Wochenübersicht mit Pills) */
+.res-matrix{width:100%;border-collapse:collapse;font-size:12px;}
+.res-matrix th{color:var(--gray);font-size:11px;font-weight:600;padding:7px 4px;text-align:center;border-bottom:2px solid var(--gray-md);}
+.res-matrix th:first-child{text-align:left;padding-left:2px;}
+.res-matrix td{padding:7px 4px;border-bottom:1px solid var(--gray-lt);text-align:center;vertical-align:middle;height:44px;}
+.res-matrix td:first-child{text-align:left;font-weight:500;font-size:12px;padding-left:2px;}
+.res-matrix tr:last-child td{border-bottom:none;}
+.res-slot{font-size:18px;display:inline-block;opacity:0.35;}
+.res-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;color:white;white-space:nowrap;}
+
+/* Zusammenfassung unten */
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:4px;}
+.sum-card{border:1.5px solid var(--gray-lt);border-radius:10px;padding:14px;font-size:12px;line-height:1.5;background:white;}
+.sum-head{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--gray-lt);}
+.sum-badge{font-size:10px;background:var(--green-lt);color:var(--green);padding:1px 7px;border-radius:5px;font-weight:600;}
+.sum-section-lbl{font-size:10px;font-weight:700;color:var(--dark);text-transform:uppercase;letter-spacing:0.05em;margin:7px 0 3px;display:block;}
+.sum-row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--gray-lt);padding:2px 0;color:var(--gray);font-size:11px;}
+.sum-row span:last-child{font-weight:500;color:var(--dark);}
+.sum-row b{color:var(--dark);}
+
+/* Modal */
+.modal-ov{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);z-index:2000;justify-content:center;align-items:flex-end;}
+.modal-ov.open{display:flex;}
+.modal-box{background:white;padding:20px 16px 30px;border-radius:18px 18px 0 0;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 -4px 24px rgba(0,0,0,0.15);}
+.modal-box h3{font-size:15px;font-weight:700;margin-bottom:12px;color:var(--dark);padding-bottom:8px;border-bottom:1px solid var(--gray-lt);}
+.m-lbl{font-size:11px;font-weight:700;color:var(--gray);display:block;margin:9px 0 4px;}
+.m-inp{border:1.5px solid var(--gray-md);border-radius:9px;padding:10px 12px;font-size:13px;width:100%;outline:none;font-family:inherit;}
+.m-inp:focus{border-color:var(--blue);}
+.typ-row{display:flex;gap:8px;background:var(--gray-lt);padding:4px;border-radius:9px;margin-bottom:12px;}
+.typ-lbl{flex:1;text-align:center;padding:9px;cursor:pointer;font-size:12px;font-weight:700;color:var(--gray);border-radius:7px;transition:0.15s;}
+.typ-row input[type=radio]{display:none;}
+.typ-row input[type=radio]:checked+.typ-lbl{background:white;color:var(--blue);box-shadow:0 1px 4px rgba(0,0,0,0.1);}
+.sched-row{display:flex;gap:6px;margin-bottom:6px;align-items:center;background:var(--gray-lt);padding:7px 8px;border-radius:8px;}
+.sched-sel{flex:1;padding:8px 6px;border:1px solid var(--gray-md);border-radius:6px;font-size:11px;outline:none;background:white;font-family:inherit;min-width:0;}
+.sched-del{background:var(--red-lt);color:var(--red);border:none;border-radius:6px;width:30px;height:30px;font-weight:700;cursor:pointer;font-size:15px;flex-shrink:0;}
+.m-btn-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.m-btn{flex:1;padding:13px;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;font-family:inherit;}
+.m-ok{background:var(--green);color:white;}
+.m-cancel{background:var(--gray-lt);color:var(--dark);}
+.m-del{background:var(--red);color:white;flex:1 1 100%;margin-top:6px;}
+
+/* Emoji Picker */
+.emoji-picker{display:none;flex-wrap:wrap;gap:6px;padding:10px;background:var(--gray-lt);border-radius:10px;margin-top:6px;max-height:200px;overflow-y:auto;}
+.emoji-picker.open{display:flex;}
+.ep-btn{font-size:24px;padding:4px 6px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all 0.12s;line-height:1;background:white;box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+.ep-btn:hover,.ep-btn.selected{border-color:var(--blue);background:var(--blue-lt);transform:scale(1.15);}
+.emoji-preview{font-size:28px;text-align:center;width:56px;height:56px;border:2px solid var(--gray-md);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:white;transition:border-color 0.15s;}
+.emoji-preview:hover,.emoji-preview.open{border-color:var(--blue);background:var(--blue-lt);}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <h1>🐾 Ozzy BARF</h1>
+    <div class="sub" id="topbar-sub">Whippet Rüde · lädt...</div>
+  </div>
+  <div class="scroll" id="scroll">
+
+    <!-- RECHNER -->
+    <div class="tab active" id="tab-rechner">
+      <div class="card">
+        <div class="card-title">Aktuelle Lebenswoche (automatisch)</div>
+        <div class="wo-display">
+          <div class="wo-left">
+            <div class="wo-label">Lebenswoche</div>
+            <div class="wo-dates" id="wo-dates">—</div>
+          </div>
+          <div class="wo-val" id="wo-display">—</div>
+        </div>
+        <div class="ig">
+          <label>Ozzys Gewicht (exakt)</label>
+          <input type="number" id="kg" value="5.5" min="2" max="15" step="0.1" inputmode="decimal" oninput="calc()">
+          <div class="unit">Kilogramm</div>
+        </div>
+        <!-- TF-Box entfernt -->
+        <div id="save-btn-area" style="margin-top:10px;"></div>
+        <div id="phase-badge" class="badge" style="margin-top:10px;"></div>
+        <div id="milestone-box" style="margin-top:6px;"></div>
+      </div>
+      <div class="card"><div class="card-title">Tagesbedarf</div><div class="metrics" id="metrics"></div></div>
+      <div id="alert-box"></div>
+      <div class="card">
+        <div class="card-title" id="meals-title">Mahlzeiten heute</div>
+        <div class="meals" id="meals"></div>
+        <div id="special-box"></div>
+        <div id="aufschluss" style="margin-top:8px;"></div>
+      </div>
+      <div class="al a-red">⚠️ BARF NIEMALS kochen! TF und BARF mind. 2h Abstand!</div>
+    </div>
+
+    <!-- WOCHENPLAN (neu, aus Pool generiert) -->
+    <div class="tab" id="tab-plan">
+      <!-- Phase-Banner -->
+      <div id="plan-phase-banner" class="badge" style="margin-bottom:10px;font-size:13px;"></div>
+      <!-- Wochenplan-Inhalt: Mo–So, alle Slots, aus Pool -->
+      <div id="plan-content"></div>
+      <div class="al a-red" style="margin-top:4px;font-size:11px;">⚠️ BARF NIEMALS kochen! TF und BARF mind. 2h Abstand!</div>
+    </div>
+
+    <!-- HISTORIE -->
+    <div class="tab" id="tab-historie">
+      <div class="card">
+        <div class="card-title">Wiegung eintragen</div>
+        <div class="ig" style="margin-bottom:10px;">
+          <label>Gewicht (exakt)</label>
+          <input class="hist-inp" type="number" id="h-kg" placeholder="5.5" min="2" max="15" step="0.1" inputmode="decimal">
+          <div class="unit">Für aktuelle Woche (<span id="h-wo-label">—</span>)</div>
+        </div>
+        <div id="hist-btn-area"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Gewichtsverlauf (X = Lebenswoche · Y = kg)</div>
+        <canvas id="chart" height="180"></canvas>
+        <div id="hist-list" style="margin-top:11px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Orientierungsgewicht nach Woche</div>
+        <div class="al a-blue" style="margin-bottom:10px;font-size:10px;">Typische Whippet-Zunahme — nur Orientierung!</div>
+        <div id="ori-table"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Eintrag manuell hinzufügen</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div class="ig">
+            <label>Datum der Wiegung</label>
+            <input class="hist-inp" type="date" id="m-date" style="font-size:16px;padding:10px 6px;" oninput="onDateChange()" onchange="onDateChange()">
+            <div class="unit" id="m-wo-calc" style="color:var(--blue);font-weight:600;">Woche wird berechnet</div>
+          </div>
+          <div class="ig">
+            <label>Gewicht (exakt)</label>
+            <input class="hist-inp" type="number" id="m-kg" placeholder="5.5" min="2" max="15" step="0.1" inputmode="decimal">
+            <div class="unit">Kilogramm</div>
+          </div>
+        </div>
+        <button class="btn btn-green" style="width:100%;" onclick="addManualEntry()">+ Speichern & in Graph eintragen</button>
+      </div>
+    </div>
+
+    <!-- MEILENSTEINE -->
+    <div class="tab" id="tab-miles">
+      <div class="card">
+        <div class="card-title">Meilensteine — Ozzys Entwicklung</div>
+        <div id="miles-current" style="margin-bottom:12px;"></div>
+        <div id="miles-list"></div>
+      </div>
+    </div>
+
+    <!-- TIPPS -->
+    <div class="tab" id="tab-tipps">
+      <div class="card"><div class="card-title">Stuhlkontrolle</div>
+        <div class="tr" style="color:var(--green);font-weight:700">Weißlich, fest → Ideal! Nichts ändern.</div>
+        <div class="tr">Weich, braun → Hühnerhals gewolft +20g extra</div>
+        <div class="tr">Zu fest, trocken → Mehr Fleisch + mehr Wasser</div>
+        <div class="tr" style="color:var(--red);font-weight:700">Schleimig/blutig → Sofort Tierarzt!</div>
+      </div>
+      <div class="card"><div class="card-title">Whippet-Tipps</div>
+        <div class="tr"><div class="tr-lbl">Schlank</div>Rippen fühlbar aber NICHT sichtbar = optimal</div>
+        <div class="tr"><div class="tr-lbl">Kälte</div>Whippets frieren! Im Winter leicht anwärmen — NIEMALS kochen!</div>
+        <div class="tr"><div class="tr-lbl">Gemüse-Mix</div>Ab Wo.22: Karotte+Zucchini+Brokkoli roh püriert, 15g/Tag</div>
+        <div class="tr"><div class="tr-lbl">Lachsöl</div>1 TL täglich — NICHT freitags (im Lachs-Menü enthalten)</div>
+        <div class="tr"><div class="tr-lbl">Knochen</div>Immer beaufsichtigt — nie allein lassen!</div>
+        <div class="tr"><div class="tr-lbl">Wasser</div>BARF enthält wenig Flüssigkeit — immer frisch bereitstellen</div>
+        <div class="tr"><div class="tr-lbl">TK-Handling</div>Auftauen Kühlschrank → portionieren → einmalig wieder einfrieren OK</div>
+      </div>
+      <div class="card"><div class="card-title">Einkauf</div>
+        <div class="tr"><div class="tr-lbl">Kiezhund</div>Invalidenstr. 154, Berlin Mitte · kiezhund.de · Barfgold TK</div>
+        <div class="tr"><div class="tr-lbl">BARFER'S Junior</div>barfers-wellfood.de oder Amazon (5 kg Vorrat)</div>
+        <div class="tr"><div class="tr-lbl">Ab Wo.17</div>Barfgold Hühnerherzen TK + Pansen TK (je 1 kg/2 Wochen)</div>
+        <div class="tr"><div class="tr-lbl">Dosen</div>Emsa Clip & Close 1,0L · 3 Stück · max. 3 Tage Kühlschrank</div>
+      </div>
+      <div class="card"><div class="card-title">📱 Als iPhone-App</div>
+        <div style="font-size:13px;line-height:1.8;">1. In <strong>Safari</strong> öffnen<br>2. Teilen (□↑) antippen<br>3. <strong>„Zum Home-Bildschirm"</strong><br>4. <strong>Hinzufügen</strong><br><br><span style="color:var(--green);font-weight:700">✓ Läuft offline als App!</span></div>
+      </div>
+      <div class="al a-red">VERBOTEN: Zwiebeln, Knoblauch, Trauben, Rosinen, Avocado!<br>BARF NIEMALS kochen!</div>
+    </div>
+
+    <!-- EINSTELLUNGEN -->
+    <div class="tab" id="tab-settings">
+
+      <!-- Banner: aktuelle Woche + Plan-Phase -->
+      <div class="card" style="background:var(--blue);color:white;padding:12px 16px;margin-bottom:10px;">
+        <div style="font-size:11px;opacity:0.8;">Aktuelle Planungswoche</div>
+        <div style="font-size:22px;font-weight:900;">Woche <span id="set-wo-label">?</span> — <span id="set-plan-label">lädt...</span></div>
+        <div id="plan-banner" style="font-size:11px;opacity:0.85;margin-top:4px;"></div>
+      </div>
+
+      <!-- 2-Spalten: Wochenmatrix + Pool -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+
+        <!-- SPALTE 1: Wochenmatrix mit Symbolen -->
+        <div class="set-card">
+          <div class="set-card-title">Wochenplan — Woche <span id="set-wo-label2"></span></div>
+          <table class="set-matrix" id="set-matrix"></table>
+          <div class="set-hint">Symbole zeigen was Ozzy bekommt. Grau = kein Futter geplant.</div>
+        </div>
+
+        <!-- SPALTE 2: Zutaten-Pool -->
+        <div class="set-card">
+          <div class="set-card-title">Zutaten-Pool & Zusätze</div>
+          <div style="font-size:11px;color:var(--gray);margin-bottom:10px;">Antippen zum Bearbeiten</div>
+          <div id="set-pool"></div>
+          <button class="add-pool" id="set-add-btn" style="margin-top:6px;">+ Neues Futter hinzufügen</button>
+        </div>
+
+      </div>
+
+      <!-- Button-Reihe: Speichern + Rückgängig -->
+      <div style="display:flex;gap:10px;margin-bottom:12px;">
+        <button id="set-save-btn" onclick="saveAndUpdate()" style="
+          flex:1;padding:15px;background:var(--blue);color:white;
+          border:none;border-radius:12px;font-size:14px;font-weight:700;
+          cursor:pointer;font-family:inherit;
+          box-shadow:0 3px 10px rgba(29,78,216,0.3);
+          transition:background 0.2s,transform 0.1s;
+          display:flex;align-items:center;justify-content:center;gap:6px;
+        ">💾 Speichern und aktualisieren</button>
+
+        <button id="set-reset-btn" onclick="resetToDefault()" style="
+          flex:0 0 auto;padding:15px 16px;background:white;color:var(--orange);
+          border:2px solid var(--orange);border-radius:12px;font-size:13px;font-weight:700;
+          cursor:pointer;font-family:inherit;white-space:nowrap;
+          transition:background 0.2s,transform 0.1s;
+          display:flex;align-items:center;justify-content:center;gap:5px;
+        ">↩ Rückgängig</button>
+      </div>
+
+      <!-- Zusammenfassung -->
+      <div class="set-card" style="margin-bottom:10px;">
+        <div class="set-card-title">Zusammensetzung aktiver Plan</div>
+        <div style="font-size:11px;color:var(--gray);margin-bottom:10px;">Nur Futter das aktuell im Plan vorkommt.</div>
+        <div class="sum-grid" id="set-summary"></div>
+      </div>
+
+    </div>
+
+    <!-- FUTTER MODAL -->
+    <div class="modal-ov" id="fm-ov">
+      <div class="modal-box">
+        <h3 id="fm-title">Futter bearbeiten</h3>
+        <div style="display:flex;gap:10px;margin-bottom:4px;align-items:flex-end;">
+          <div>
+            <span class="m-lbl">Symbol</span>
+            <div class="emoji-preview" id="fm-emoji-preview" onclick="toggleEmojiPicker()">🦴</div>
+            <input type="hidden" id="fm-emoji" value="🦴">
+          </div>
+          <div style="flex:1;">
+            <span class="m-lbl">Name</span>
+            <input type="text" class="m-inp" id="fm-name" placeholder="z.B. Lachs-Menü">
+          </div>
+        </div>
+        <!-- Emoji Picker -->
+        <div class="emoji-picker" id="emoji-picker"></div>
+        <div style="height:8px;"></div>
+
+        <!-- Webseite + Suchen -->
+        <span class="m-lbl">Webseite (Produktlink)</span>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <input type="url" class="m-inp" id="fm-url" placeholder="https://haustierkost.de/..." style="flex:1;font-size:12px;">
+          <button onclick="searchComposition()" id="fm-search-btn"
+            style="flex-shrink:0;padding:10px 14px;background:var(--blue);color:white;border:none;border-radius:9px;font-weight:700;cursor:pointer;font-size:13px;font-family:inherit;">
+            🔍 Suchen
+          </button>
+        </div>
+        <div id="fm-search-status" style="display:none;font-size:11px;color:var(--gray);margin-bottom:6px;text-align:center;"></div>
+
+        <!-- Zusammensetzung manuell -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="m-lbl" style="margin:0;">Zusammensetzung</span>
+          <button onclick="toggleComposition()" id="fm-comp-toggle"
+            style="font-size:11px;font-weight:700;color:var(--blue);background:var(--blue-lt);border:none;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:inherit;">
+            ＋ Manuell eingeben
+          </button>
+        </div>
+        <div id="fm-comp-wrap" style="display:none;background:var(--gray-lt);border-radius:10px;padding:10px;margin-bottom:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+            <div><span style="font-size:10px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px;">🥩 Fleisch</span>
+              <input type="text" class="m-inp" id="fc-fleisch" placeholder="z.B. Rind 60%, Huhn 20%" style="font-size:12px;padding:7px;"></div>
+            <div><span style="font-size:10px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px;">🥦 Gemüse</span>
+              <input type="text" class="m-inp" id="fc-gemuese" placeholder="z.B. Karotte 10%" style="font-size:12px;padding:7px;"></div>
+            <div><span style="font-size:10px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px;">🍎 Obst</span>
+              <input type="text" class="m-inp" id="fc-obst" placeholder="z.B. Apfel 5% oder -" style="font-size:12px;padding:7px;"></div>
+            <div><span style="font-size:10px;font-weight:700;color:var(--gray);display:block;margin-bottom:3px;">🫗 Öle / Extras</span>
+              <input type="text" class="m-inp" id="fc-oele" placeholder="z.B. Lachsöl 3%" style="font-size:12px;padding:7px;"></div>
+          </div>
+          <div style="font-size:10px;font-weight:700;color:var(--gray);margin-bottom:4px;">Fleischanteil</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <div><span style="font-size:10px;color:var(--gray);display:block;margin-bottom:3px;">Muskelfleisch</span>
+              <input type="text" class="m-inp" id="fc-muskel" placeholder="70%" style="font-size:12px;padding:7px;"></div>
+            <div><span style="font-size:10px;color:var(--gray);display:block;margin-bottom:3px;">Innereien</span>
+              <input type="text" class="m-inp" id="fc-innereien" placeholder="15% (Leber)" style="font-size:12px;padding:7px;"></div>
+            <div><span style="font-size:10px;color:var(--gray);display:block;margin-bottom:3px;">Knochen (RFK)</span>
+              <input type="text" class="m-inp" id="fc-knochen" placeholder="15%" style="font-size:12px;padding:7px;"></div>
+          </div>
+        </div>
+
+        <div id="fm-sched-wrap">
+          <span class="m-lbl">Wann geben? (Tag + Uhrzeit)</span>
+          <div id="fm-sched-rows"></div>
+          <button style="width:100%;padding:10px;background:var(--blue-lt);color:var(--blue);border:none;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px;margin-bottom:6px;font-family:inherit;" onclick="addFMRow()">+ Weiteren Tag hinzufügen</button>
+        </div>
+        <div class="m-btn-row">
+          <button class="m-btn m-cancel" onclick="closeFM()">Abbrechen</button>
+          <button class="m-btn m-ok" onclick="saveFM()">✓ Speichern</button>
+          <button class="m-btn m-del" id="fm-del" onclick="deleteFM()" style="display:none;">🗑 Löschen</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="tabbar">
+    <button class="tabbtn active" onclick="showTab('rechner',0)"><div class="ico">🧮</div>Rechner</button>
+    <button class="tabbtn" onclick="showTab('plan',1)"><div class="ico">📋</div>Wochenplan</button>
+    <button class="tabbtn" onclick="showTab('historie',2)"><div class="ico">📈</div>Historie</button>
+    <button class="tabbtn" onclick="showTab('miles',3)"><div class="ico">🏁</div>Meilensteine</button>
+    <button class="tabbtn" onclick="showTab('tipps',4)"><div class="ico">💡</div>Tipps</button>
+    <button class="tabbtn" onclick="showTab('settings',5)"><div class="ico">⚙️</div>Einstellungen</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════ POOL-SYSTEM ═══════════════
+// Der Pool wird automatisch aus dem PDF-Plan für die aktuelle Woche gebaut.
+// Jedes Futter hat schedule:[{day, time}] — leer = Basis-Futter (füllt alle freien Slots)
+// Wochenpläne laut PDF:
+//  Wo <16:  Fette Beute Morgens+Abends (alle Tage), Wolfsblut Mittags (alle Tage)
+//  Wo 16:   BARFER'S Junior Morgens+Abends, ½ Wolfsblut + ½ BARFER'S Mittags
+//  Wo 17:   BARFER'S Junior alle Slots
+//  Wo 18–25: BARFER'S Basis, Lachs-Menü Freitag Mittags
+//  Wo 26–51: BARFER'S Basis, Lachs Fr.Morgens, Hühnerherzen Di+Sa Abends, Pansen Do+So Abends
+//  Wo 52+:   Barfgold Adult Basis, gleiche Struktur wie B/C
+
+// Futter-Definitionen (unveränderlich, immer verfügbar)
+var FUTTER_DEF = {
+  barfers: {id:'p1',emoji:'🥩',name:"BARFER'S Junior Rind+Huhn",color:'#15803d',isBasis:true,
+    details:{zutaten:{fleisch:"Rind 40%, Huhn 30%",gemuese:"Gemüse-Mix 15%",obst:"Apfel 5%",oele:"Leinöl 5%"},
+             fleischanteil:{muskel:"70%",innereien:"15% (Pansen,Leber)",knochen:"15% (RFK)"}}},
+  lachs:   {id:'p2',emoji:'🐟',name:'Barfgold Lachs-Menü',color:'#0ea5e9',isBasis:false,
+    details:{zutaten:{fleisch:"Lachs 80%",gemuese:"Karotte 15%",obst:"-",oele:"Lachsöl 5%"},
+             fleischanteil:{muskel:"100% (Fischfilet)",innereien:"0%",knochen:"0%"}}},
+  herzen:  {id:'p3',emoji:'💖',name:'Barfgold Hühnerherzen TK',color:'#b91c1c',isBasis:false,
+    details:{zutaten:{fleisch:"Huhn 100%",gemuese:"-",obst:"-",oele:"-"},
+             fleischanteil:{muskel:"0%",innereien:"100% (Herz)",knochen:"0%"}}},
+  pansen:  {id:'p4',emoji:'🐮',name:'Barfgold Pansen TK',color:'#0f766e',isBasis:false,
+    details:{zutaten:{fleisch:"Rind 100%",gemuese:"-",obst:"-",oele:"-"},
+             fleischanteil:{muskel:"0%",innereien:"100% (Pansen)",knochen:"0%"}}},
+  wolfs:   {id:'p5',emoji:'🐺',name:'Wolfsblut Wild Duck Puppy TF',color:'#92400e',isBasis:false,
+    details:{zutaten:{fleisch:"Ente 40%",gemuese:"Gemüse 20%",obst:"-",oele:"Lachsöl 2%"},
+             fleischanteil:{muskel:"80%",innereien:"10%",knochen:"10%"}}},
+  beute:   {id:'p6',emoji:'🐑',name:'Fette Beute Lamm-Nuggets',color:'#6d28d9',isBasis:false,
+    details:{zutaten:{fleisch:"Lamm 70%",gemuese:"Kräuter 10%",obst:"-",oele:"Leinöl 5%"},
+             fleischanteil:{muskel:"70%",innereien:"15%",knochen:"15%"}}},
+  adult:   {id:'p7',emoji:'🌟',name:'Barfgold Adult',color:'#9333ea',isBasis:true,
+    details:{zutaten:{fleisch:"Rind+Huhn 80%",gemuese:"Gemüse-Mix 15%",obst:"-",oele:"Lachsöl 5%"},
+             fleischanteil:{muskel:"65%",innereien:"20%",knochen:"15%"}}},
+};
+
+// Baut den korrekten Pool für die aktuelle Woche laut PDF-Plan
+function buildPoolForWeek(wo) {
+  function f(key, schedule) {
+    var def = FUTTER_DEF[key];
+    return {id:def.id, emoji:def.emoji, name:def.name, color:def.color,
+            isBasis:def.isBasis, schedule:schedule, details:def.details};
+  }
+
+  if (wo < 16) {
+    // Angewöhnung: nur Fette Beute + Wolfsblut — kein BARFER'S yet
+    return [
+      f('beute', [{day:'Alle',time:'1'},{day:'Alle',time:'2'}]),
+      f('wolfs', [{day:'Alle',time:'mid'}]),
+    ];
+  }
+  if (wo < 17) {
+    // Umstellung Woche 16: BARFER'S einführen, Wolfsblut Mittags noch da
+    return [
+      f('barfers', [{day:'Alle',time:'1'},{day:'Alle',time:'2'}]),
+      f('wolfs',   [{day:'Alle',time:'mid'}]),
+    ];
+  }
+  if (wo < 18) {
+    // Woche 17: Komplett BARFER'S — kein TF mehr
+    return [
+      f('barfers', [{day:'Alle',time:'1'},{day:'Alle',time:'mid'},{day:'Alle',time:'2'}]),
+    ];
+  }
+  if (wo < 26) {
+    // Plan A (Wo 18–25): BARFER'S Basis, Lachs Freitag Mittags
+    return [
+      f('barfers', []),
+      f('lachs',  [{day:'Freitag',time:'mid'}]),
+    ];
+  }
+  if (wo < 52) {
+    // Plan B/C (Wo 26–51): BARFER'S Basis, Lachs Fr Morgens, Herzen Di+Sa Abends, Pansen Do+So Abends
+    return [
+      f('barfers', []),
+      f('lachs',  [{day:'Freitag',time:'1'}]),
+      f('herzen', [{day:'Dienstag',time:'2'},{day:'Samstag',time:'2'}]),
+      f('pansen', [{day:'Donnerstag',time:'2'},{day:'Sonntag',time:'2'}]),
+    ];
+  }
+  // Adult (Wo 52+): gleiche Struktur, nur Adult als Basis
+  return [
+    f('adult',  []),
+    f('lachs',  [{day:'Freitag',time:'1'}]),
+    f('herzen', [{day:'Dienstag',time:'2'},{day:'Samstag',time:'2'}]),
+    f('pansen', [{day:'Donnerstag',time:'2'},{day:'Sonntag',time:'2'}]),
+  ];
+}
+
+var POOL = [];
+var SET_BASIS = 'p1';
+var FM_EDIT_ID = null;
+var DAYS = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+
+function loadSettings() {
+  try {
+    var s = JSON.parse(localStorage.getItem('ozzy_pool_v4')||'null');
+    if(s && s.pool && s.pool.length && s.week === CURR_WO) {
+      // Gespeicherten Pool laden — aber nur wenn für die gleiche Woche
+      POOL = s.pool;
+      SET_BASIS = s.basis || 'p1';
+      return;
+    }
+  } catch(e){}
+  // Frisch: Pool aus PDF-Plan für aktuelle Woche bauen
+  POOL = buildPoolForWeek(CURR_WO);
+  // Basis automatisch bestimmen (kann null sein in frühen Wochen)
+  var b = POOL.find(function(x){return x.isBasis;});
+  SET_BASIS = b ? b.id : '';  // leer wenn kein Basis-Futter in dieser Phase
+}
+
+function saveSettings(){
+  try {
+    localStorage.setItem('ozzy_pool_v4', JSON.stringify({pool:POOL, basis:SET_BASIS, week:CURR_WO}));
+  } catch(e){}
+}
+
+// ─── Getter für calc() / renderPlan() ───
+function getBarfName(){
+  var b=POOL.find(function(x){return x.id===SET_BASIS&&x.isBasis;});
+  if(!b) b=POOL.find(function(x){return x.isBasis;});
+  return b?b.name:"BARFER'S Junior Rind+Huhn";
+}
+function getLachsName(){  var p=findExtra('lachs');  return p?p.name:'Barfgold Lachs-Menü'; }
+function getNassName(){   var p=findExtra('beute');  return p?p.name:'Fette Beute Lamm-Nuggets'; }
+function getTfName(){     var p=findExtra('wolfs');  return p?p.name:'Wolfsblut TF'; }
+function getAdultName(){  var p=POOL.find(function(x){return x.isBasis&&x.name.toLowerCase().indexOf('adult')>=0;}); return p?p.name:'Barfgold Adult'; }
+function getHerzenName(){ var p=findExtra('herz');   return p?p.name:'Barfgold Hühnerherzen TK'; }
+function getPansenName(){ var p=findExtra('pansen'); return p?p.name:'Barfgold Pansen TK'; }
+function findExtra(kw){ return POOL.find(function(x){return !x.isBasis&&x.name.toLowerCase().indexOf(kw)>=0;}); }
+
+// ─── KERN: Slot-Slots ───
+function getSlots(wo){ return wo<26?['1','mid','2']:['1','2']; }
+function slotKey(s){   return s==='1'?'Morgens':s==='mid'?'Mittags':'Abends'; }
+
+// Was kommt in diesen Slot laut Standard-Plan + Pool-Abweichungen?
+// Gibt {item, isOverride} zurück
+// item = Pool-Objekt (isBasis=true oder false)
+function getSlotItem(day, slot, wo){
+  // Prüfe Zusatz-Pool-Einträge (Abweichungen)
+  var extra=null;
+  POOL.forEach(function(item){
+    if(item.isBasis) return;
+    item.schedule.forEach(function(s){
+      if((s.day===day||s.day==='Alle')&&s.time===slot) extra=item;
+    });
+  });
+  if(extra) return {item:extra, isOverride:true};
+
+  // Standard-Basis (kann null sein wenn kein Basis-Item im Pool für diese Phase)
+  var basis=POOL.find(function(x){return x.id===SET_BASIS;})||POOL.find(function(x){return x.isBasis;})||null;
+  return {item:basis, isOverride:false};
+}
+
+// Vollständige Beschreibung für Wochenplan-Zeile
+function getSlotText(day, slot, wo){
+  var c=getC(parseFloat(document.getElementById('kg').value)||5.5, wo);
+  var BARF=getBarfName(), BN=BARF.split(' ')[0];
+  var gm=wo>=22?' + 15g Gemüse-Mix':'';
+  var result=getSlotItem(day,slot,wo);
+  var item=result.item;
+
+  if(result.isOverride){
+    var extra=item.emoji+' '+item.name;
+    if(item.name.toLowerCase().indexOf('lachs')>=0) extra+=' — kein extra Lachsöl!';
+    if(wo>=22&&slot==='1'&&wo>=26) extra+=' + 15g Gemüse-Mix';
+    return {text:extra, color:item.color, emoji:item.emoji, g:c.perMeal+'g'};
+  }
+
+  // Basis-Text je nach Slot und Plan
+  var text, em='🥩';
+  if(c.plan==='ang'||c.plan==='umb'){
+    var NASS=getNassName(), TF=getTfName();
+    if(slot==='1') text=NASS+' + 1 TL Lachsöl';
+    else if(slot==='mid') text=TF;
+    else text=NASS;
+    em=slot==='mid'?'🐺':'🐑';
+  } else if(slot==='1'){
+    if(wo>=26) text=BN+' ('+c.barfers+'g) + 1 TL Lachsöl'+gm;
+    else text=BARF;
+    em='🥩';
+  } else if(slot==='mid'){
+    text=BN+' ('+c.barfers+'g) + 1 TL Lachsöl'+(wo>=22?' + 15g Gemüse-Mix':'');
+    em='🥩';
+  } else { // abends
+    text=BARF; em='🥩';
+  }
+  return {text:text, color:null, emoji:em, g:c.perMeal+'g'};
+}
+
+// ─── WOCHENPLAN: 100% aus POOL generiert — kein hardcodierter Inhalt ───
+function renderPlan(){
+  var kg    = parseFloat(document.getElementById('kg').value)||5.5;
+  var wo    = CURR_WO;
+  var c     = getC(kg, wo);
+  var slots = getSlots(wo);
+  var BARF  = getBarfName();
+  var BN    = BARF.split(' ')[0];
+  var gm    = wo >= 22 ? ' + 15g Gemüse-Mix' : '';
+
+  // Phase-Banner aktualisieren (in Einstellungen + Plan-Tab)
+  ['plan-phase-banner','plan-banner'].forEach(function(id){
+    var banEl = document.getElementById(id);
+    if(!banEl) return;
+    banEl.style.background = c.pb;
+    banEl.style.color      = c.pt;
+    banEl.textContent      = c.pl + ' · ' + c.total + 'g/Tag · ' + c.meals + '× täglich';
+  });
+
+  var el = document.getElementById('plan-content');
+  if(!el) return;
+
+  var h = '';
+
+  // Alle 7 Tage — direkt aus Pool lesen
+  DAYS.forEach(function(day){
+    var rows = [];
+    slots.forEach(function(slot){
+      var result = getSlotItem(day, slot, wo);
+      var item   = result.item;
+
+      var text = '', color = null, emoji = null, empty = false;
+
+      if(!item){
+        // Kein Futter geplant → Slot leer (nur Zeitangabe + Menge)
+        empty = true;
+      } else if(result.isOverride){
+        // Pool-Futter (explizit eingeplant)
+        emoji = item.emoji;
+        color = item.color;
+        text  = item.name;
+        if(item.name.toLowerCase().indexOf('lachs') >= 0)
+          text += ' — kein extra Lachsöl!';
+        if(wo >= 26 && wo >= 22 && slot === '1')
+          text += gm;
+      } else {
+        // Basis-Futter (füllt freie Slots)
+        emoji = item.emoji || '🥩';
+        if(c.plan === 'ang'){
+          text = slot === '1' ? item.name + ' + 1 TL Lachsöl' : item.name;
+        } else if(c.plan === 'umb'){
+          var hf = Math.round(c.perMealAng/2/5)*5;
+          if(slot === 'mid') text = '½ ' + item.name + ' (' + hf + 'g) + ½ ' + BN + ' (' + hf + 'g)';
+          else text = item.name;
+        } else if(slot === '1'){
+          text = wo >= 26 ? BN+' ('+c.barfers+'g) + 1 TL Lachsöl'+gm : item.name;
+        } else if(slot === 'mid'){
+          text = BN+' ('+c.barfers+'g) + 1 TL Lachsöl'+gm;
+        } else {
+          text = item.name;
+        }
+      }
+
+      rows.push({
+        slot:  slotKey(slot),
+        text:  text,
+        g:     (c.plan==='umb' && !result.isOverride && slot!=='mid')
+                 ? Math.round((c.total-c.perMealAng)/2/5)*5 + 'g'
+                 : c.perMeal + 'g',
+        color: color,
+        emoji: emoji,
+        empty: empty
+      });
+    });
+
+    h += makeDayBlock(day, rows);
+  });
+
+  el.innerHTML = h;
+}
+
+// Baut einen Tag-Block: Kopfzeile + Mahlzeit-Zeilen
+function makeDayBlock(day, rows){
+  // Ermittle Sonderfarbe anhand der Zeilen
+  var hasLachs = rows.some(function(r){ return r.text && r.text.toLowerCase().indexOf('lachs') >= 0; });
+  var hasHerz  = rows.some(function(r){ return r.text && r.text.toLowerCase().indexOf('herz')  >= 0; });
+  var hasPans  = rows.some(function(r){ return r.text && r.text.toLowerCase().indexOf('pansen') >= 0; });
+  var hasBeute = rows.some(function(r){ return r.text && (r.text.toLowerCase().indexOf('beute') >= 0 || r.text.toLowerCase().indexOf('lamm') >= 0); });
+  var bg = hasLachs ? 'var(--green-lt)' : (hasHerz||hasPans) ? 'var(--teal-lt)' : hasBeute ? 'var(--amber-lt)' : 'var(--gray-lt)';
+  var pre = hasLachs ? '🐟 ' : hasHerz ? '💖 ' : hasPans ? '🐮 ' : '';
+
+  var d = '<div class="wp-day">'
+        + '<div class="wp-head" style="background:'+bg+'">'+pre+day+'</div>';
+  rows.forEach(function(r){
+    if(r.empty){
+      // Leerer Slot: Zeitangabe + Menge grau, kein Futter-Text
+      d += '<div class="wp-meal" style="opacity:0.38;">'
+         + '<div class="wt">'+r.slot+'</div>'
+         + '<div class="mw" style="color:var(--gray);font-style:italic;">— nicht geplant —</div>'
+         + '<div class="wg" style="color:var(--gray);">'+r.g+'</div>'
+         + '</div>';
+    } else {
+      var rowBg = r.color ? 'background:'+r.color+'18;' : '';
+      var emo   = r.emoji ? '<span style="margin-right:4px;">'+r.emoji+'</span>' : '';
+      d += '<div class="wp-meal" style="'+rowBg+'">'
+         + '<div class="wt">'+r.slot+'</div>'
+         + '<div class="mw">'+emo+r.text+'</div>'
+         + '<div class="wg">'+r.g+'</div>'
+         + '</div>';
+    }
+  });
+  return d + '</div>';
+}
+
+// ─── EINSTELLUNGEN ───
+function renderSettings(){
+  var wo=CURR_WO;
+  var woEl=document.getElementById('set-wo-label');
+  var wo2El=document.getElementById('set-wo-label2');
+  var plEl=document.getElementById('set-plan-label');
+  if(woEl) woEl.textContent=wo;
+  if(wo2El) wo2El.textContent=wo;
+  if(plEl){
+    var c=getC(parseFloat(document.getElementById('kg').value)||5.5,wo);
+    plEl.textContent=c.pl;
+  }
+  renderSetMatrix();
+  renderSetPool();
+  renderSetSummary();
+}
+
+function renderSetBasis(){
+  var sel=document.getElementById('set-basis-sel');
+  if(!sel) return;
+  sel.innerHTML='';
+  POOL.filter(function(x){return x.isBasis;}).forEach(function(b){
+    var o=document.createElement('option');
+    o.value=b.id; o.textContent=b.emoji+' '+b.name;
+    if(b.id===SET_BASIS) o.selected=true;
+    sel.appendChild(o);
+  });
+}
+
+function onBasisChange(){
+  SET_BASIS=document.getElementById('set-basis-sel').value;
+  saveSettings();
+  calc(); renderPlan(); renderSetMatrix(); renderSetSummary();
+}
+
+// Wochenmatrix: zeigt was laut Pool in jeden Slot kommt
+// Belegt → farbiges Futter-Emoji | Leer → grauer Slot-Icon (🌅/☀️/🌙)
+// Kein Toggle — Änderungen nur über den Pool
+function renderSetMatrix(){
+  var el=document.getElementById('set-matrix');
+  if(!el) return;
+  var wo=CURR_WO;
+  var slots=getSlots(wo);
+  var h='<tr><th>Woche '+wo+'</th>';
+  slots.forEach(function(s){ h+='<th>'+slotKey(s)+'</th>'; });
+  h+='</tr>';
+
+  var c2=getC(parseFloat(document.getElementById('kg').value)||5.5, wo);
+  var basisObj=POOL.find(function(x){return x.id===SET_BASIS;})||POOL.find(function(x){return x.isBasis;});
+  // Slot-Icons (grau wenn leer)
+  var grayIcon={'1':'🌅','mid':'☀️','2':'🌙'};
+
+  DAYS.forEach(function(day){
+    h+='<tr><td>'+day+'</td>';
+    slots.forEach(function(slot){
+      var result=getSlotItem(day,slot,wo);
+      var item=result.item;
+      var ico, style, title;
+
+      if(result.isOverride){
+        // Zusatz-Futter aus Pool → Emoji in Farbe des Futters
+        ico=item.emoji;
+        style='background:'+item.color+'22;border-radius:8px;padding:3px 6px;';
+        title=item.name;
+      } else if(item && item.isBasis){
+        // Basis-Futter belegt diesen Slot
+        // Angewöhnung: Wolfsblut Mittags, Fette Beute sonst
+        if(c2.plan==='ang'||c2.plan==='umb'){
+          if(slot==='mid'){ var tf=findExtra('wolfs'); ico=tf?tf.emoji:'🐺'; }
+          else { var fb=findExtra('beute'); ico=fb?fb.emoji:'🐑'; }
+        } else {
+          ico=basisObj?basisObj.emoji:'🥩';
+        }
+        style='opacity:0.85;padding:3px 6px;';
+        title=item.name;
+      } else {
+        // Leer — kein Futter geplant → grauer Slot-Icon
+        ico=grayIcon[slot]||'○';
+        style='opacity:0.22;filter:grayscale(100%);padding:3px 6px;';
+        title='Kein Futter geplant — im Pool hinzufügen';
+      }
+      h+='<td><span class="slot-tog" style="'+style+'" title="'+title+'">'+ico+'</span></td>';
+    });
+    h+='</tr>';
+  });
+  el.innerHTML=h;
+}
+
+function toggleSlot(el){
+  var key=el.getAttribute('data-key');
+  SET_DONE[key]=!SET_DONE[key];
+  saveSettings(); renderSetMatrix();
+}
+
+// Pool-Spalte rendern
+function renderSetPool(){
+  var el=document.getElementById('set-pool');
+  if(!el) return;
+  el.innerHTML='';
+  // Alle Pool-Items — dedupliziert nach id
+  var seen={};
+  var items=POOL.filter(function(x){
+    if(seen[x.id]) return false;
+    seen[x.id]=true; return true;
+  });
+  items.forEach(function(item){
+    var div=document.createElement('div');
+    div.className='pool-itm';
+    div.style.background=item.color;
+    div.style.cursor='pointer';
+    var sched=item.schedule.length
+      ? item.schedule.map(function(s){return s.day+' '+slotKey(s.time);}).join(' · ')
+      : 'Kein Einsatz geplant';
+    div.innerHTML='<div style="flex:1;min-width:0;"><div>'+item.emoji+' '+item.name+'</div>'+
+      '<div style="font-size:10px;opacity:0.82;font-weight:400;margin-top:2px;">'+sched+'</div></div>'+
+      '<span style="font-size:16px;opacity:0.7;padding:2px 4px;">✏️</span>';
+    div.addEventListener('click',function(){ openFM(item.id); });
+    el.appendChild(div);
+  });
+  var addBtn=document.getElementById('set-add-btn');
+  if(addBtn) addBtn.onclick=function(){openFM(null);};
+}
+
+function renderSetSummary(){
+  var el=document.getElementById('set-summary');
+  if(!el) return;
+  el.innerHTML='';
+  // Alle Pool-Items mit Schedule anzeigen — dedupliziert nach id
+  var seen={};
+  var shown=POOL.filter(function(x){
+    if(seen[x.id]) return false;
+    seen[x.id]=true;
+    return x.schedule.length>0;
+  });
+  if(!shown.length){el.innerHTML='<div class="empty">Kein Plan aktiv.</div>';return;}
+  shown.forEach(function(item){
+    var det=item.details||{zutaten:{fleisch:'-',gemuese:'-',obst:'-',oele:'-'},fleischanteil:{muskel:'-',innereien:'-',knochen:'-'}};
+    var div=document.createElement('div');
+    div.className='sum-card';
+    div.innerHTML=
+      '<div class="sum-head" style="color:'+item.color+';">'+item.emoji+' '+item.name+'</div>'+
+      '<span class="sum-section-lbl">Allgemeine Zutaten</span>'+
+      '<div class="sum-row"><span>🥩 Fleisch:</span><span>'+det.zutaten.fleisch+'</span></div>'+
+      '<div class="sum-row"><span>🥦 Gemüse:</span><span>'+det.zutaten.gemuese+'</span></div>'+
+      '<div class="sum-row"><span>🍎 Obst:</span><span>'+det.zutaten.obst+'</span></div>'+
+      '<div class="sum-row"><span>🫗 Öle:</span><span>'+det.zutaten.oele+'</span></div>'+
+      '<span class="sum-section-lbl">Fleischanteil</span>'+
+      '<div class="sum-row"><span>Muskelfleisch:</span><span><b>'+det.fleischanteil.muskel+'</b></span></div>'+
+      '<div class="sum-row"><span>Innereien:</span><span><b>'+det.fleischanteil.innereien+'</b></span></div>'+
+      '<div class="sum-row"><span>Knochen (RFK):</span><span><b>'+det.fleischanteil.knochen+'</b></span></div>';
+    el.appendChild(div);
+  });
+}
+
+function getOccupiedSlots(excludeId){
+  var occ={};
+  POOL.forEach(function(item){
+    if(item.isBasis||item.id===excludeId) return;
+    item.schedule.forEach(function(s){
+      var days=s.day==='Alle'?DAYS:[s.day];
+      days.forEach(function(d){ occ[d+'|'+s.time]=true; });
+    });
+  });
+  return occ;
+}
+
+
+// ── Emoji Picker ──
+var EMOJIS = [
+  // Fleisch & Fisch
+  '🥩','🍖','🍗','🐟','🐠','🦐','🦞','🦑','🐙',
+  // Tiere
+  '🐑','🐄','🐖','🐔','🐇','🦌','🦆','🐺','🦊',
+  '🐓','🦃','🐟','🐬','🐳','🦈',
+  // Gemüse & Obst
+  '🥕','🥦','🥒','🍎','🫐','🍓','🥑','🌿','🌾',
+  // Symbole & Sonstiges
+  '⭐','🌟','💫','✨','🔥','❄️','💎','🏆','🎯',
+  '💚','💙','🧡','❤️','💜','🤍','🖤',
+  // Extras
+  '🫀','💖','🧠','🦷','🦴','💧','🫗','🌊','☀️',
+  '🌙','🌅','🌄','🍀','🌱','🪴'
+];
+
+function buildEmojiPicker(){
+  var picker = document.getElementById('emoji-picker');
+  if(!picker || picker.children.length > 0) return;
+  EMOJIS.forEach(function(em){
+    var btn = document.createElement('button');
+    btn.className = 'ep-btn';
+    btn.textContent = em;
+    btn.type = 'button';
+    btn.onclick = function(){ selectEmoji(em); };
+    picker.appendChild(btn);
+  });
+}
+
+function toggleEmojiPicker(){
+  buildEmojiPicker();
+  var picker = document.getElementById('emoji-picker');
+  var preview = document.getElementById('fm-emoji-preview');
+  var isOpen = picker.classList.toggle('open');
+  if(isOpen) preview.classList.add('open');
+  else preview.classList.remove('open');
+  // Aktives Emoji markieren
+  var cur = document.getElementById('fm-emoji').value;
+  Array.from(picker.children).forEach(function(btn){
+    btn.classList.toggle('selected', btn.textContent === cur);
+  });
+}
+
+function selectEmoji(em){
+  document.getElementById('fm-emoji').value = em;
+  document.getElementById('fm-emoji-preview').textContent = em;
+  // Picker schließen + altes selected entfernen
+  var picker = document.getElementById('emoji-picker');
+  Array.from(picker.children).forEach(function(btn){
+    btn.classList.toggle('selected', btn.textContent === em);
+  });
+  setTimeout(function(){
+    picker.classList.remove('open');
+    document.getElementById('fm-emoji-preview').classList.remove('open');
+  }, 180);
+}
+
+function closeEmojiPicker(){
+  var picker = document.getElementById('emoji-picker');
+  if(picker) picker.classList.remove('open');
+  var preview = document.getElementById('fm-emoji-preview');
+  if(preview) preview.classList.remove('open');
+}
+
+function openFM(id){
+  FM_EDIT_ID=id;
+  document.getElementById('fm-sched-rows').innerHTML='';
+  if(id){
+    var item=POOL.find(function(x){return x.id===id;});
+    document.getElementById('fm-title').textContent=item.emoji+' '+item.name+' bearbeiten';
+    document.getElementById('fm-emoji').value=item.emoji;
+    document.getElementById('fm-emoji-preview').textContent=item.emoji;
+    document.getElementById('fm-url').value=item.url||'';
+    fillCompositionFields(item.details||null);
+    document.getElementById('fm-name').value=item.name;
+    document.getElementById('fm-del').style.display='block';
+    if(!item.schedule.length) addFMRow();
+    else item.schedule.forEach(function(s){addFMRow(s.day,s.time);});
+  } else {
+    document.getElementById('fm-title').textContent='Neues Futter hinzufügen';
+    document.getElementById('fm-emoji').value='🦴';
+    document.getElementById('fm-emoji-preview').textContent='🦴';
+    document.getElementById('fm-url').value='';
+    clearCompositionFields();
+    document.getElementById('fm-name').value='';
+    document.getElementById('fm-del').style.display='none';
+    addFMRow();
+  }
+  closeEmojiPicker();
+  document.getElementById('fm-ov').classList.add('open');
+}
+function closeFM(){document.getElementById('fm-ov').classList.remove('open');}
+function onFMTyp(){ /* nicht mehr benötigt */ }
+
+function addFMRow(dayVal,timeVal){
+  dayVal=dayVal||'Montag'; timeVal=timeVal||'1';
+  var hasMid=CURR_WO<26;
+  var occ=getOccupiedSlots(FM_EDIT_ID);
+  var row=document.createElement('div');
+  row.className='sched-row';
+  var dayOpts='<option value="Alle" '+(dayVal==='Alle'?'selected':'')+'>Alle Tage</option>';
+  DAYS.forEach(function(d){
+    dayOpts+='<option value="'+d+'" '+(dayVal===d?'selected':'')+'>'+d+'</option>';
+  });
+  var allSlots=hasMid?[['1','Morgens'],['mid','Mittags'],['2','Abends']]:[['1','Morgens'],['2','Abends']];
+  var timeOpts='';
+  allSlots.forEach(function(st){
+    var val=st[0],lbl=st[1];
+    var testDay=dayVal==='Alle'?DAYS[0]:dayVal;
+    var isOcc=occ[testDay+'|'+val]||(dayVal==='Alle'&&DAYS.some(function(d){return occ[d+'|'+val];}));
+    timeOpts+='<option value="'+val+'" '+(val===timeVal?'selected':'')+' '+(isOcc?'disabled':'')+'>'+(isOcc?'(belegt) ':'')+lbl+'</option>';
+  });
+  row.innerHTML=
+    '<select class="sched-sel s-day" onchange="refreshFMTime(this)">'+dayOpts+'</select>'+
+    '<select class="sched-sel s-time">'+timeOpts+'</select>'+
+    '<button class="sched-del" onclick="this.parentElement.remove()">✕</button>';
+  document.getElementById('fm-sched-rows').appendChild(row);
+}
+
+function refreshFMTime(daySel){
+  var row=daySel.parentElement;
+  var timeSel=row.querySelector('.s-time');
+  var cur=timeSel.value;
+  var hasMid=CURR_WO<26;
+  var occ=getOccupiedSlots(FM_EDIT_ID);
+  var dayVal=daySel.value;
+  var allSlots=hasMid?[['1','Morgens'],['mid','Mittags'],['2','Abends']]:[['1','Morgens'],['2','Abends']];
+  var html='';
+  allSlots.forEach(function(st){
+    var val=st[0],lbl=st[1];
+    var testDay=dayVal==='Alle'?DAYS[0]:dayVal;
+    var isOcc=occ[testDay+'|'+val]||(dayVal==='Alle'&&DAYS.some(function(d){return occ[d+'|'+val];}));
+    html+='<option value="'+val+'" '+(val===cur&&!isOcc?'selected':'')+' '+(isOcc?'disabled':'')+'>'+(isOcc?'(belegt) ':'')+lbl+'</option>';
+  });
+  timeSel.innerHTML=html;
+}
+
+function saveFM(){
+  var emoji=document.getElementById('fm-emoji').value.trim()||'🦴';
+  var name=document.getElementById('fm-name').value.trim();
+  if(!name){showToast('⚠️ Bitte Name eingeben!');return;}
+  var sched=[];
+  document.querySelectorAll('#fm-sched-rows .sched-row').forEach(function(r){
+    var d=r.querySelector('.s-day').value;
+    var t=r.querySelector('.s-time').value;
+    if(d&&t) sched.push({day:d,time:t});
+  });
+  var palette=['#15803d','#0ea5e9','#b91c1c','#0f766e','#6d28d9','#92400e','#c2410c','#1d4ed8'];
+  if(FM_EDIT_ID){
+    var item=POOL.find(function(x){return x.id===FM_EDIT_ID;});
+    var url=document.getElementById('fm-url').value.trim();
+    var det=readCompositionFields();
+    if(item){item.emoji=emoji;item.name=name;item.schedule=sched;item.url=url;item.details=det;}
+  } else {
+    var url2=document.getElementById('fm-url').value.trim();
+    var det2=readCompositionFields();
+    POOL.push({id:'fm_'+Date.now(),emoji:emoji,name:name,url:url2,
+      color:palette[POOL.length%palette.length],isBasis:false,schedule:sched,details:det2});
+  }
+  saveSettings(); closeFM();
+  renderSettings(); renderPlan(); calc();
+  showToast('✓ "'+name+'" gespeichert!');
+}
+
+function deleteFM(){
+  var item=POOL.find(function(x){return x.id===FM_EDIT_ID;});
+  if(!item) return;
+  if(!confirm('Wirklich "'+item.name+'" löschen?')) return;
+  POOL=POOL.filter(function(x){return x.id!==FM_EDIT_ID;});
+  if(SET_BASIS===FM_EDIT_ID){var b=POOL.find(function(x){return x.isBasis;});SET_BASIS=b?b.id:'p1';}
+  saveSettings(); closeFM();
+  renderSettings(); renderPlan(); calc();   // ← bidirektional
+  showToast('✓ "'+item.name+'" gelöscht');
+}
+
+
+// ── Zusammensetzung via Claude Web-Search ──
+function searchComposition(){
+  var url  = document.getElementById('fm-url').value.trim();
+  var name = document.getElementById('fm-name').value.trim();
+  if(!url && !name){ showToast('⚠️ Bitte URL oder Produktname eingeben!'); return; }
+
+  var btn    = document.getElementById('fm-search-btn');
+  var status = document.getElementById('fm-search-status');
+
+  btn.textContent = '⏳';
+  btn.disabled    = true;
+  status.textContent = '🔍 Suche nach Zusammensetzung...';
+  status.style.display = 'block';
+  status.style.color = 'var(--gray)';
+
+  // Suchbegriff zusammenbauen
+  var query = name ? name + ' Hundefutter Zusammensetzung Inhaltsstoffe' : url;
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1500,
+      tools: [{type: 'web_search_20250305', name: 'web_search'}],
+      messages: [{
+        role: 'user',
+        content:
+          'Suche Zusammensetzung: ' + (name||url) + '. ' +
+          'Finde Fleischarten+%, Gemüse, Obst, Öle. ' +
+          'Schätze Muskelfleisch%, Innereien%, Rohfleischknochen%. ' +
+          'Antworte NUR mit JSON: {"fleisch":"","gemuese":"","obst":"","oele":"","muskel":"","innereien":"","knochen":""}. ' +
+          'Fehlende Werte mit Bindestrich.'
+      }]
+    })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    btn.textContent = '🔍 Suchen';
+    btn.disabled    = false;
+
+    if(data.error){
+      throw new Error(data.error.message || 'API-Fehler');
+    }
+
+    // Text aus allen content-Blöcken zusammensammeln
+    var fullText = '';
+    (data.content||[]).forEach(function(block){
+      if(block.type === 'text') fullText += block.text;
+    });
+
+    // JSON extrahieren
+    // JSON direkt aus Text extrahieren
+    var match = fullText.match(/"fleisch"[\s\S]{0,500}?"knochen"\s*:\s*"[^"]*"/);
+    var jsonMatch = fullText.match(/\{[^{}]*"fleisch"[^{}]*\}/);
+    if(!jsonMatch) throw new Error('Keine Zusammensetzungsdaten gefunden');
+    match = [jsonMatch[0], jsonMatch[0]];
+    if(!match) throw new Error('Keine Zusammensetzungsdaten gefunden');
+
+    var d = JSON.parse(match[1] || match[0]);
+
+    // Felder befüllen
+    fillCompositionFields({
+      zutaten:      {fleisch:d.fleisch||'-', gemuese:d.gemuese||'-', obst:d.obst||'-', oele:d.oele||'-'},
+      fleischanteil:{muskel:d.muskel||'-', innereien:d.innereien||'-', knochen:d.knochen||'-'}
+    });
+
+    // Formular öffnen damit User es sieht
+    document.getElementById('fm-comp-wrap').style.display = 'block';
+    document.getElementById('fm-comp-toggle').textContent = '▲ Schließen';
+
+    status.textContent = '✓ Zusammensetzung gefunden und eingetragen!';
+    status.style.color = 'var(--green)';
+    setTimeout(function(){ status.style.display='none'; }, 3000);
+  })
+  .catch(function(err){
+    btn.textContent = '🔍 Suchen';
+    btn.disabled    = false;
+    status.textContent = '⚠️ ' + (err.message||'Fehler') + ' — bitte manuell eingeben.';
+    status.style.color = 'var(--red)';
+  });
+}
+
+// ── Zusammensetzung: Toggle + Lesen/Schreiben ──
+function toggleComposition(){
+  var wrap   = document.getElementById('fm-comp-wrap');
+  var toggle = document.getElementById('fm-comp-toggle');
+  var open   = wrap.style.display === 'none';
+  wrap.style.display  = open ? 'block' : 'none';
+  toggle.textContent  = open ? '▲ Schließen' : '＋ Eingeben';
+}
+
+function fillCompositionFields(details){
+  if(!details) return;
+  var z = details.zutaten      || {};
+  var f = details.fleischanteil|| {};
+  var set = function(id, val){ var el=document.getElementById(id); if(el) el.value=val||''; };
+  set('fc-fleisch',   z.fleisch);
+  set('fc-gemuese',   z.gemuese);
+  set('fc-obst',      z.obst);
+  set('fc-oele',      z.oele);
+  set('fc-muskel',    f.muskel);
+  set('fc-innereien', f.innereien);
+  set('fc-knochen',   f.knochen);
+  // Öffnen wenn Daten vorhanden
+  var hasData = Object.values(z).some(function(v){ return v && v!=='-'; });
+  if(hasData){
+    document.getElementById('fm-comp-wrap').style.display  = 'block';
+    document.getElementById('fm-comp-toggle').textContent  = '▲ Schließen';
+  }
+}
+
+function readCompositionFields(){
+  var get = function(id){ var el=document.getElementById(id); return el?(el.value.trim()||'-'):'-'; };
+  return {
+    zutaten:      {fleisch:get('fc-fleisch'), gemuese:get('fc-gemuese'), obst:get('fc-obst'), oele:get('fc-oele')},
+    fleischanteil:{muskel:get('fc-muskel'),   innereien:get('fc-innereien'), knochen:get('fc-knochen')}
+  };
+}
+
+function clearCompositionFields(){
+  ['fc-fleisch','fc-gemuese','fc-obst','fc-oele','fc-muskel','fc-innereien','fc-knochen']
+    .forEach(function(id){ var el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('fm-comp-wrap').style.display  = 'none';
+  document.getElementById('fm-comp-toggle').textContent  = '＋ Eingeben';
+}
+
+// ═══════════════ STORAGE HIST ═══════════════
+
+// ── KI: Zusammensetzung von URL laden ──
+// Schritt 1: Seiteninhalt via CORS-Proxy holen
+// Schritt 2: Text an Claude zur Analyse übergeben
+function loadCompositionFromUrl(){
+  var url = document.getElementById('fm-url').value.trim();
+  if(!url){ showToast('⚠️ Bitte zuerst eine URL eingeben!'); return; }
+
+  var btn     = document.getElementById('fm-url-btn');
+  var resultEl= document.getElementById('fm-url-result');
+  var errorEl = document.getElementById('fm-url-error');
+  resultEl.style.display='none';
+  errorEl.style.display='none';
+
+  function setLoading(msg){ btn.innerHTML='⏳ '+msg; btn.disabled=true; }
+  function resetBtn(){ btn.innerHTML='🤖 Laden'; btn.disabled=false; }
+  function showError(msg){ errorEl.textContent='⚠️ '+msg; errorEl.style.display='block'; resetBtn(); }
+
+  setLoading('Seite wird geladen...');
+
+  // CORS-Proxy: allorigins.win gibt {contents: htmlString} zurück
+  var proxyUrl = 'https://api.allorigins.win/get?url=' + encodeURIComponent(url);
+
+  fetch(proxyUrl)
+    .then(function(r){
+      if(!r.ok) throw new Error('Seite konnte nicht geladen werden (HTTP '+r.status+')');
+      return r.json();
+    })
+    .then(function(proxyData){
+      var html = proxyData.contents || '';
+      if(!html) throw new Error('Seite leer oder nicht erreichbar');
+
+      // HTML → reinen Text umwandeln (Tags entfernen, Whitespace bereinigen)
+      var tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      // Script/Style Tags entfernen
+      tmp.querySelectorAll('script,style,nav,footer,header').forEach(function(el){ el.remove(); });
+      var pageText = (tmp.innerText||tmp.textContent||'').replace(/\s+/g,' ').trim();
+
+      // Auf 6000 Zeichen kürzen (relevanter Produktbereich)
+      if(pageText.length > 6000) pageText = pageText.substring(0, 6000);
+
+      setLoading('KI analysiert...');
+
+      // Schritt 2: Text an Claude senden
+      return fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 500,
+          messages: [{
+            role: 'user',
+            content: 'Das ist der Text einer Hundefutter-Produktseite. Extrahiere die genaue Zusammensetzung.\n\n' +
+              'PRODUKTSEITE:\n' + pageText + '\n\n' +
+              'Antworte AUSSCHLIESSLICH mit diesem JSON (kein Text davor/danach, kein Markdown):\n' +
+              '{"fleisch":"Tierart + Anteil, z.B. Rind 60%, Huhn 20%",' +
+              '"gemuese":"z.B. Karotte 10% oder -",' +
+              '"obst":"z.B. Apfel 5% oder -",' +
+              '"oele":"z.B. Lachsöl 3% oder -",' +
+              '"muskel":"z.B. 70%",' +
+              '"innereien":"z.B. 15% (Leber, Niere) oder 0%",' +
+              '"knochen":"z.B. 15% (RFK) oder 0%"}'
+          }]
+        })
+      });
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      resetBtn();
+      var text = (data.content && data.content[0] && data.content[0].text) || '';
+      // JSON aus Antwort extrahieren
+      var match = text.match(/\{[\s\S]*?\}/);
+      if(!match) throw new Error('KI konnte keine Zusammensetzung erkennen. Produktseite enthält möglicherweise keine Nährwertangaben.');
+      var d = JSON.parse(match[0]);
+
+      // Ergebnis anzeigen
+      resultEl.innerHTML =
+        '<strong>✓ Zusammensetzung gefunden:</strong><br>' +
+        '🥩 Fleisch: <b>' + d.fleisch + '</b><br>' +
+        (d.gemuese && d.gemuese!=='-' ? '🥦 Gemüse: <b>' + d.gemuese + '</b><br>' : '') +
+        (d.obst    && d.obst!=='-'    ? '🍎 Obst: <b>'   + d.obst    + '</b><br>' : '') +
+        (d.oele    && d.oele!=='-'    ? '🫗 Öle: <b>'    + d.oele    + '</b><br>' : '') +
+        '&nbsp;&nbsp;Muskelfleisch: <b>' + d.muskel + '</b> · Innereien: <b>' + d.innereien + '</b> · Knochen: <b>' + d.knochen + '</b><br>' +
+        '<span style="font-size:10px;opacity:0.7;">Wird beim Speichern übernommen</span>';
+      resultEl.style.display = 'block';
+
+      // Zwischenspeichern für saveFM
+      window._tmpDetails = {
+        zutaten:      {fleisch: d.fleisch, gemuese: d.gemuese, obst: d.obst, oele: d.oele},
+        fleischanteil:{muskel: d.muskel, innereien: d.innereien, knochen: d.knochen}
+      };
+      // Falls Edit: sofort ins Item schreiben
+      if(FM_EDIT_ID){
+        var item = POOL.find(function(x){ return x.id===FM_EDIT_ID; });
+        if(item){ item.details = window._tmpDetails; item.url = document.getElementById('fm-url').value.trim(); }
+      }
+    })
+    .catch(function(err){
+      showError(err.message || 'Unbekannter Fehler');
+    });
+}
+
+// ═══════════════ STORAGE HIST ═══════════════
+(function(){
+  try {
+    if(localStorage.getItem('ozzy_h_v1')===null){
+      localStorage.removeItem('ozzy_h');
+      localStorage.setItem('ozzy_h_v1','cleared');
+    }
+  } catch(e){}
+})();
+var hist = [];
+try { hist = JSON.parse(localStorage.getItem('ozzy_h') || '[]'); } catch(e) {}
+function saveH() { try { localStorage.setItem('ozzy_h', JSON.stringify(hist)); } catch(e) {} }
+function isWeekSaved(wo) { return hist.some(function(e){ return e.wo===wo; }); }
+
+// ═══════════════ GEBURTSDATUM 26.02.2026 ═══════════════
+var BIRTH = new Date(2026, 1, 26, 0, 0, 0);
+function getCurrentWeek() {
+  var now = new Date();
+  var diff = now.getTime() - BIRTH.getTime();
+  if(diff < 0) return 1;
+  return Math.floor(diff/(1000*60*60*24*7)) + 1;
+}
+function getWeekRange(wo) {
+  var s = new Date(BIRTH.getTime() + (wo-1)*7*24*3600*1000);
+  var e = new Date(s.getTime() + 6*24*3600*1000);
+  return {s:s, e:e};
+}
+function fmt(d){ return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+function dateToWeek(str) {
+  var d = new Date(str + 'T00:00:00');
+  if(isNaN(d.getTime())) return null;
+  var diff = d.getTime() - BIRTH.getTime();
+  if(diff < 0) return null;
+  return Math.floor(diff/(1000*60*60*24*7)) + 1;
+}
+
+var CURR_WO = 1;
+
+function updateWoDisplay() {
+  CURR_WO = getCurrentWeek();
+  var r = getWeekRange(CURR_WO);
+  document.getElementById('wo-display').textContent = CURR_WO;
+  document.getElementById('wo-dates').textContent = fmt(r.s) + ' – ' + fmt(r.e);
+  document.getElementById('topbar-sub').textContent = 'Whippet Rüde · Woche '+CURR_WO+' · Geb. 26.02.2026';
+  document.getElementById('h-wo-label').textContent = 'Woche '+CURR_WO;
+  renderSaveButtons();
+}
+
+// ═══════════════ TOAST ═══════════════
+function showToast(msg, dur) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tid);
+  t._tid = setTimeout(function(){ t.classList.remove('show'); }, dur||2400);
+}
+
+// ═══════════════ TABS ═══════════════
+var TABS = ['rechner','plan','historie','miles','tipps','settings'];
+function showTab(id, idx) {
+  TABS.forEach(function(t){ document.getElementById('tab-'+t).classList.remove('active'); });
+  document.querySelectorAll('.tabbtn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('tab-'+id).classList.add('active');
+  document.querySelectorAll('.tabbtn')[idx].classList.add('active');
+  document.getElementById('scroll').scrollTop = 0;
+  if(id==='plan') renderPlan();
+  if(id==='historie'){ renderSaveButtons(); renderHistory(); setTodayDate(); }
+  if(id==='miles') renderMiles();
+  if(id==='settings') renderSettings();
+  // tipps: no action needed
+}
+
+// ═══════════════ EINSTELLUNGEN UI ═══════════════
+
+
+
+
+
+function renderSaveButtons() {
+  var wo = CURR_WO, saved = isWeekSaved(wo);
+  ['save-btn-area','hist-btn-area'].forEach(function(id){
+    var el = document.getElementById(id); if(!el) return;
+    if(saved){
+      el.innerHTML = '<div class="btn-row">' +
+        '<button class="btn btn-saved">✓ Woche '+wo+' gespeichert</button>' +
+        '<button class="btn-red" onclick="cancelEntry('+wo+')">🗑 Stornieren</button>' +
+        '</div>';
+    } else {
+      if(id==='save-btn-area')
+        el.innerHTML = '<button class="btn btn-green" style="width:100%;" onclick="saveToHistory()">✓ Gewicht speichern</button>';
+      else
+        el.innerHTML = '<button class="btn btn-green" style="width:100%;" onclick="addEntry()">✓ Wiegung speichern</button>';
+    }
+  });
+}
+
+// ═══════════════ KERN-BERECHNUNG ═══════════════
+function getC(kg, wo) {
+  kg = Math.max(2, Math.min(15, kg||5.5));
+  wo = Math.max(1, Math.min(60, wo||14));
+  var isAdult=wo>=52, is2=wo>=26;
+  var pct = isAdult?0.04:(is2?0.05:0.06);
+  var meals = is2?2:3;
+  var total    = Math.round(kg*1000*pct/5)*5;
+  var perMeal  = Math.round(total/meals/5)*5;
+  var barfers  = Math.max(0, perMeal-15);
+  var perMealAng = Math.round(total/3/5)*5;
+  var plan,pl,pb,pt;
+  if(isAdult)    {plan='adult';pl='BARF Adult (ab Wo.52)';         pb='var(--purple-lt)';pt='var(--purple)';}
+  else if(wo>=30){plan='C';   pl='Plan C — 2 Mahlzeiten';          pb='var(--purple-lt)';pt='var(--purple)';}
+  else if(wo>=26){plan='B';   pl='Plan B — 2 Mahlzeiten (Wo.26+)'; pb='var(--teal-lt)';  pt='var(--teal)';}
+  else if(wo>=18){plan='A';   pl='Plan A — 3 Mahlzeiten';          pb='var(--green-lt)'; pt='var(--green)';}
+  else if(wo>=17){plan='A';   pl='Komplett BARF — kein TF mehr!';  pb='var(--green-lt)'; pt='var(--green)';}
+  else if(wo>=16){plan='umb'; pl='Einführung '+getBarfName().split(' ')[0];pb='var(--orange-lt)';pt='var(--orange)';}
+  else           {plan='ang'; pl='Angewöhnung — wie beim Züchter'; pb='var(--amber-lt)'; pt='var(--amber)';}
+  return{kg,wo,pct,meals,total,perMeal,barfers,perMealAng,plan,pl,pb,pt,isAdult,is2};
+}
+
+// ═══════════════ RECHNER ═══════════════
+function calc() {
+  var kg = parseFloat(document.getElementById('kg').value)||5.5;
+  var wo = CURR_WO;
+  // tf_val wird automatisch aus perMealAng berechnet (keine manuelle Eingabe mehr)
+  var c = getC(kg, wo);
+
+  // TF-Zeile: nur bei ang/umb anzeigen
+
+
+  // TF Label dynamisch
+
+
+  var pb = document.getElementById('phase-badge');
+  pb.style.background=c.pb; pb.style.color=c.pt; pb.textContent=c.pl;
+
+  var ms=getCurrMs(wo), nxt=getNextMs(wo), mh='';
+  if(ms) mh='<div style="font-size:11px;text-align:center;color:'+ms.col+';font-weight:700">📍 '+ms.note+'</div>';
+  if(nxt) mh+='<div style="font-size:10px;text-align:center;color:var(--gray);margin-top:3px">Nächster: Woche '+nxt.wo+' — '+nxt.note+'</div>';
+  document.getElementById('milestone-box').innerHTML=mh;
+
+  document.getElementById('metrics').innerHTML=
+    mt(c.total+'g','Menge/Tag',Math.round(c.pct*100)+'% × '+c.kg.toFixed(2)+'kg')+
+    mt(c.meals+'×','Mahlzeiten','pro Tag')+
+    mt(c.perMeal+'g','Pro Mahlzeit','je Schüssel')+
+    mt(Math.round(c.pct*100)+'%','Formel','KG×'+c.pct.toFixed(2));
+
+  var mls='', title=c.meals+' Mahlzeiten/Tag', auf='', specials=[];
+  var BARF=getBarfName(), LACHS=getLachsName(), NASS=getNassName(), TF=getTfName();
+  var HERZEN=getHerzenName(), PANSEN=getPansenName(), ADULT=getAdultName();
+
+  if(c.plan==='ang'){
+    var p=c.perMealAng;
+    title='3 Mahlzeiten — wie beim Züchter';
+    mls+=mr('Morgens',NASS+' + 1 TL Lachsöl',p+'g');
+    mls+=mr('Mittags',TF,p+'g');
+    mls+=mr('Abends',NASS,p+'g');
+    auf='<div class="al a-amber">Alle 3 Mahlzeiten je '+p+'g = '+c.total+'g/Tag ✓</div>';
+    // Auto-Text für TF-Box
+
+    specials=[TF+' und BARF mind. 2h Abstand!','Ozzy braucht Ruhe nach dem Umzug'];
+  } else if(c.plan==='umb'){
+    var bf=Math.round((c.total-c.perMealAng)/2/5)*5;
+    var hf=Math.round(c.perMealAng/2/5)*5;
+    title='3 Mahlzeiten — Umstellung auf BARF';
+    mls+=mr('Morgens',BARF,bf+'g');
+    mls+=mr('Mittags','½ '+TF+' ('+hf+'g) + ½ '+BARF.split(' ')[0]+' ('+hf+'g)',c.perMealAng+'g');
+    mls+=mr('Abends',BARF,bf+'g');
+    auf='<div class="al a-orange">'+bf+'g '+BARF.split(' ')[0]+' + '+hf+'g '+TF+' + '+hf+'g '+BARF.split(' ')[0]+' + '+bf+'g = '+c.total+'g ✓</div>';
+
+    specials=[TF+' täglich reduzieren bis Woche 17','Stuhlgang täglich beobachten'];
+  } else if(c.plan==='A'){
+    var gem=wo>=22?' + 15g Gemüse-Mix':'';
+    title='Plan A — 3 Mahlzeiten';
+    mls+=mr('Morgens',BARF,c.perMeal+'g');
+    mls+=mr('Mittags',BARF.split(' ')[0]+' ('+c.barfers+'g) + 1 TL Lachsöl'+gem,c.perMeal+'g');
+    mls+=mr('Abends',BARF,c.perMeal+'g');
+    mls+=mr('Fr. Mittags',LACHS+' — kein Lachsöl!',c.perMeal+'g');
+    if(wo>=22) auf='<div class="al a-green">Mittags: '+c.barfers+'g '+BARF.split(' ')[0]+' + 15g Gemüse = '+c.perMeal+'g ✓</div>';
+    specials=['Freitag: '+LACHS+' — kein extra Lachsöl!','Lachsöl 1 TL täglich zur Mittagsmahlzeit'];
+    if(wo>=22) specials.push('Gemüse-Mix: Karotte+Zucchini+Brokkoli roh püriert, 15g/Tag');
+  } else if(c.plan==='B'||c.plan==='C'){
+    title=(c.plan==='B'?'Plan B':'Plan C')+' — 2 Mahlzeiten';
+    mls+=mr('Morgens tägl.',BARF.split(' ')[0]+' ('+c.barfers+'g) + Lachsöl + 15g Gemüse',c.perMeal+'g');
+    mls+=mr('Abends Mo/Mi',BARF,c.perMeal+'g');
+    mls+=mr('Abends Di/Sa',HERZEN,c.perMeal+'g');
+    mls+=mr('Abends Do/So',PANSEN,c.perMeal+'g');
+    mls+=mr('Fr. Morgens',LACHS+' + 15g Gemüse',c.perMeal+'g');
+    auf='<div class="al a-teal">Morgens: '+c.barfers+'g '+BARF.split(' ')[0]+' + 15g Gemüse = '+c.perMeal+'g ✓</div>';
+    specials=['Freitag: '+LACHS+' ersetzt Morgens komplett',HERZEN+': Di + Sa abends',PANSEN+': Do + So abends'];
+  } else if(c.plan==='adult'){
+    title='BARF Adult — 2 Mahlzeiten';
+    mls+=mr('Morgens',ADULT.split('/')[0].trim()+' ('+c.barfers+'g) + Lachsöl + 15g Gemüse',c.perMeal+'g');
+    mls+=mr('Abends',ADULT,c.perMeal+'g');
+    mls+=mr('Fr. Morgens',LACHS+' + 15g Gemüse',c.perMeal+'g');
+    specials=['Formel: KG × 4% · '+ADULT+' bei Kiezhund'];
+  }
+
+  document.getElementById('meals-title').textContent=title;
+  document.getElementById('meals').innerHTML=mls;
+  document.getElementById('aufschluss').innerHTML=auf;
+  var spH='';
+  if(specials.length){spH='<div class="special-box"><div class="special-title">⭐ Besonderheiten</div>';specials.forEach(function(s){spH+='<div class="special-item">'+s+'</div>';});spH+='</div>';}
+  document.getElementById('special-box').innerHTML=spH;
+
+  var al='';
+  if(wo===26) al='<div class="al a-teal">🔄 <strong>Woche 26!</strong> Umstieg auf 2 Mahlzeiten. 3 Tage Übergang.</div>';
+  else if(wo===22) al='<div class="al a-green">🥦 <strong>Woche 22!</strong> Gemüse-Mix ab jetzt!</div>';
+  else if(wo===17) al='<div class="al a-green">✅ <strong>Kein TF mehr ab Woche 17!</strong></div>';
+  else if(wo===30) al='<div class="al a-teal">🔄 <strong>Plan C beginnt!</strong></div>';
+  else if(c.isAdult) al='<div class="al a-purple">🎉 <strong>Ozzy ist erwachsen!</strong> KG × 4%.</div>';
+  document.getElementById('alert-box').innerHTML=al;
+}
+
+function mt(v,l,s){return'<div class="metric"><div class="metric-val">'+v+'</div><div class="metric-lbl">'+l+'</div><div class="metric-sub">'+s+'</div></div>';}
+function mr(z,w,g){return'<div class="mr"><div class="mt">'+z+'</div><div class="mw">'+w+'</div><div class="mg">'+g+'</div></div>';}
+
+// ═══════════════ MEILENSTEINE ═══════════════
+var MILES_BASE = [
+  {wo:14,col:'var(--blue)'},
+  {wo:16,col:'var(--orange)'},
+  {wo:17,col:'var(--green)'},
+  {wo:18,col:'var(--green)'},
+  {wo:22,col:'var(--green)'},
+  {wo:26,col:'var(--teal)'},
+  {wo:30,col:'var(--purple)'},
+  {wo:52,col:'var(--purple)'}
+];
+function getMiles() {
+  var BARF=getBarfName(), LACHS=getLachsName(), NASS=getNassName(), TF=getTfName();
+  var HERZEN=getHerzenName(), PANSEN=getPansenName(), ADULT=getAdultName();
+  return [
+    {wo:14,note:'Ankunft bei euch!',col:'var(--blue)',sp:[NASS+' + '+TF+' wie beim Züchter','Ozzy braucht Ruhe — keine Änderungen','Alle 3 Mahlzeiten je 1/3 der Tagesmenge']},
+    {wo:16,note:BARF.split(' ')[0]+' einführen',col:'var(--orange)',sp:[BARF+' langsam einmischen',TF+' schrittweise reduzieren','Stuhlgang täglich beobachten']},
+    {wo:17,note:'Kein Trockenfutter mehr!',col:'var(--green)',sp:['Komplett BARF ab jetzt','3 Mahlzeiten täglich mit '+BARF,'Lachsöl 1 TL täglich zur Mittagsmahlzeit']},
+    {wo:18,note:'Plan A beginnt',col:'var(--green)',sp:['3 Mahlzeiten · KG × 6%','Hauptfutter: '+BARF,'Freitag: '+LACHS]},
+    {wo:22,note:'Gemüse-Mix ab jetzt!',col:'var(--green)',sp:['Karotte+Zucchini+Brokkoli roh pürieren','15g täglich zur Mittagsmahlzeit','In Eiswürfelform einfrieren (~10g/Würfel)']},
+    {wo:26,note:'Plan B — 2 Mahlzeiten!',col:'var(--teal)',sp:['Formel wechselt: KG × 5%','3 Tage Übergang, dann 2 Mahlzeiten',HERZEN+' + '+PANSEN+' ab jetzt']},
+    {wo:30,note:'Plan C beginnt',col:'var(--purple)',sp:['Gleiche Struktur wie Plan B','Mehr Gewicht = größere Portionen','Weiterhin KG × 5%']},
+    {wo:52,note:'Erwachsen — BARF Adult!',col:'var(--purple)',sp:['Formel: KG × 4%','Hauptfutter: '+ADULT,'Ozzy ist ausgewachsen!']}
+  ];
+}
+function getCurrMs(wo){ var ms=getMiles(),b=ms[0]; for(var i=0;i<ms.length;i++){if(ms[i].wo<=wo)b=ms[i];else break;} return b; }
+function getNextMs(wo){ var ms=getMiles(); for(var i=0;i<ms.length;i++){if(ms[i].wo>wo)return ms[i];} return null; }
+
+function renderMiles() {
+  var wo=CURR_WO, miles=getMiles(), curr=getCurrMs(wo);
+  document.getElementById('miles-current').innerHTML=
+    '<div class="al a-blue"><strong>Aktuelle Phase (Woche '+wo+'):</strong><br><span style="color:'+curr.col+';font-weight:700">'+curr.note+'</span></div>';
+  var h='';
+  miles.forEach(function(m){
+    var past=m.wo<wo,cur=m.wo===curr.wo;
+    var icon=cur?'▶ ':(past?'✓ ':'○ ');
+    var op=past&&!cur?'opacity:0.55;':'';
+    h+='<div class="ms-item" style="'+op+'">'+
+      '<div style="font-size:11px;font-weight:700;color:'+m.col+';margin-bottom:3px;">'+icon+'Woche '+m.wo+'</div>'+
+      '<div style="font-size:13px;font-weight:600;color:'+m.col+';margin-bottom:5px;">'+m.note+'</div>';
+    if(m.sp) m.sp.forEach(function(s){h+='<div style="font-size:11px;color:var(--gray);padding-left:12px;margin-bottom:2px;">• '+s+'</div>';});
+    h+='</div>';
+  });
+  document.getElementById('miles-list').innerHTML=h;
+}
+
+// ═══════════════ WOCHENPLAN ═══════════════
+// renderPlan alt entfernt
+function dy(n,m,bg){var h='<div class="wp-day"><div class="wp-head" style="background:'+(bg||'var(--gray-lt)')+'">'+n+'</div>';m.forEach(function(x){h+='<div class="wp-meal"><div class="wt">'+x[0]+'</div><div class="ww">'+x[1]+'</div><div class="wg">'+x[2]+'</div></div>';});return h+'</div>';}
+
+// ═══════════════ SPEICHERN ═══════════════
+function saveToHistory() {
+  var kg=parseFloat(document.getElementById('kg').value),wo=CURR_WO;
+  if(!kg||isNaN(kg)||kg<2||kg>15){showToast('⚠️ Ungültiges Gewicht!');return;}
+  if(isWeekSaved(wo)){showToast('⚠️ Woche '+wo+' bereits gespeichert!');return;}
+  kg=Math.round(kg*10)/10;
+  hist.push({wo,kg}); hist.sort(function(a,b){return a.wo-b.wo;});
+  saveH(); renderSaveButtons();
+  showToast('✓ Woche '+wo+': '+kg.toFixed(1)+' kg gespeichert!');
+}
+function addEntry() {
+  var wo=CURR_WO,kg=parseFloat(document.getElementById('h-kg').value);
+  if(!kg||isNaN(kg)||kg<2||kg>15){showToast('⚠️ Ungültiges Gewicht!');return;}
+  if(isWeekSaved(wo)){showToast('⚠️ Woche '+wo+' bereits gespeichert!');return;}
+  kg=Math.round(kg*10)/10;
+  hist.push({wo,kg}); hist.sort(function(a,b){return a.wo-b.wo;});
+  saveH();
+  document.getElementById('h-kg').value='';
+  document.getElementById('h-kg').blur();
+  renderSaveButtons(); renderHistory();
+  showToast('✓ Woche '+wo+': '+kg.toFixed(1)+' kg gespeichert!');
+}
+function cancelEntry(wo) {
+  var e=hist.find(function(x){return x.wo===wo;});
+  hist=hist.filter(function(x){return x.wo!==wo;});
+  saveH(); renderSaveButtons(); renderHistory();
+  showToast('✓ Woche '+wo+(e?' ('+e.kg.toFixed(1)+'kg)':'')+' storniert — neu speichern möglich!',3000);
+}
+function deleteEntry(wo) {
+  hist=hist.filter(function(x){return x.wo!==wo;});
+  saveH(); renderSaveButtons(); renderHistory();
+  showToast('✓ Gelöscht');
+}
+function onDateChange() {
+  var str=document.getElementById('m-date').value;
+  var lbl=document.getElementById('m-wo-calc');
+  if(!str){lbl.textContent='Woche wird berechnet';lbl.style.color='var(--blue)';return;}
+  var wo=dateToWeek(str);
+  if(!wo){lbl.textContent='⚠️ Vor Geburt (26.02.2026)';lbl.style.color='var(--red)';}
+  else if(wo>60){lbl.textContent='⚠️ Zu weit in der Zukunft';lbl.style.color='var(--red)';}
+  else{lbl.textContent='→ Lebenswoche '+wo;lbl.style.color='var(--green)';}
+}
+function addManualEntry() {
+  var str=document.getElementById('m-date').value;
+  var kg=parseFloat(document.getElementById('m-kg').value);
+  if(!str){showToast('⚠️ Bitte Datum eingeben!');return;}
+  var wo=dateToWeek(str);
+  if(!wo||wo<1){showToast('⚠️ Datum vor Ozzys Geburt!');return;}
+  if(wo>60){showToast('⚠️ Datum zu weit in der Zukunft!');return;}
+  if(!kg||isNaN(kg)||kg<2||kg>15){showToast('⚠️ Ungültiges Gewicht!');return;}
+  kg=Math.round(kg*10)/10;
+  var d=new Date(str+'T00:00:00');
+  var df=fmt(d);
+  var idx=hist.findIndex(function(e){return e.wo===wo;});
+  if(idx>=0){
+    var old=hist[idx].kg; hist[idx].kg=kg; saveH();
+    document.getElementById('m-date').value='';
+    document.getElementById('m-kg').value='';
+    document.getElementById('m-wo-calc').textContent='Woche wird berechnet';
+    document.getElementById('m-wo-calc').style.color='var(--blue)';
+    renderHistory();
+    showToast('✓ '+df+' (Wo.'+wo+') aktualisiert: '+old.toFixed(1)+' → '+kg.toFixed(1)+' kg');
+  } else {
+    hist.push({wo,kg,date:str}); hist.sort(function(a,b){return a.wo-b.wo;}); saveH();
+    document.getElementById('m-date').value='';
+    document.getElementById('m-kg').value='';
+    document.getElementById('m-wo-calc').textContent='Woche wird berechnet';
+    document.getElementById('m-wo-calc').style.color='var(--blue)';
+    renderHistory();
+    showToast('✓ '+df+' = Wo.'+wo+': '+kg.toFixed(1)+' kg → Graph aktualisiert!');
+  }
+  if(wo===CURR_WO) renderSaveButtons();
+}
+function setTodayDate() {
+  var inp=document.getElementById('m-date');
+  if(inp&&!inp.value){
+    var n=new Date();
+    inp.value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+    onDateChange();
+  }
+}
+
+// ═══════════════ HISTORIE RENDER ═══════════════
+var ORI=[
+  {wo:8,lo:2.8,hi:3.4},{wo:9,lo:3.0,hi:3.7},{wo:10,lo:3.2,hi:4.0},{wo:11,lo:3.5,hi:4.3},
+  {wo:12,lo:3.7,hi:4.6},{wo:13,lo:4.0,hi:5.0},{wo:14,lo:4.2,hi:5.3},{wo:15,lo:4.5,hi:5.7},
+  {wo:16,lo:4.8,hi:6.1},{wo:17,lo:5.1,hi:6.5},{wo:18,lo:5.4,hi:6.9},{wo:20,lo:5.9,hi:7.5},
+  {wo:22,lo:6.3,hi:8.1},{wo:24,lo:6.8,hi:8.7},{wo:26,lo:7.3,hi:9.2},{wo:28,lo:7.7,hi:9.6},
+  {wo:30,lo:8.1,hi:10.0},{wo:35,lo:8.8,hi:10.8},{wo:40,lo:9.4,hi:11.3},{wo:52,lo:10.5,hi:12.0}
+];
+function renderHistory() {
+  drawChart(hist);
+  var el=document.getElementById('hist-list');
+  if(!hist.length){el.innerHTML='<div class="empty">Noch keine Wiegungen.<br>Im Rechner auf Speichern tippen!</div>';}
+  else {
+    var h='';
+    hist.forEach(function(e,i){
+      var prev=i>0?hist[i-1]:null,zh='<span class="h-zu" style="color:#9ca3af">—</span>';
+      if(prev){var dg=Math.round((e.kg-prev.kg)*1000),dw=e.wo-prev.wo,pw=Math.round(dg/dw),col=dg>=0?'var(--green)':'var(--red)',sg=dg>=0?'+':'';zh='<span class="h-zu" style="color:'+col+'">'+sg+dg+'g<br><span style="font-size:9px">'+sg+pw+'g/Wo.</span></span>';}
+      h+='<div class="hi"><span class="h-wo">Wo. '+e.wo+'</span><span class="h-kg">'+e.kg.toFixed(1)+' kg</span>'+zh+'<span class="h-del" onclick="deleteEntry('+e.wo+')">✕</span></div>';
+    });
+    el.innerHTML=h;
+  }
+  var oh='';
+  ORI.forEach(function(r,i){
+    var isC=CURR_WO>=r.wo&&(i===ORI.length-1||CURR_WO<ORI[i+1].wo);
+    var s=isC?'background:var(--blue-lt);':'';
+    var tc=isC?'color:var(--blue);font-weight:700':'';
+    oh+='<div class="ori-row" style="'+s+'"><span class="ori-wo" style="'+tc+'">Wo. '+r.wo+'</span><span class="ori-kg" style="'+tc+'">'+r.lo.toFixed(1)+' – '+r.hi.toFixed(1)+' kg</span></div>';
+  });
+  document.getElementById('ori-table').innerHTML=oh;
+}
+function drawChart(data){
+  var canvas=document.getElementById('chart');if(!canvas)return;
+  var dpr=window.devicePixelRatio||1,W=canvas.offsetWidth,H=180;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  var ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  if(!data||!data.length){ctx.fillStyle='#9ca3af';ctx.font='12px -apple-system';ctx.textAlign='center';ctx.fillText('Noch keine Daten',W/2,H/2);return;}
+  var pad={t:16,r:12,b:30,l:40},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+  var kgs=data.map(function(d){return d.kg;}),wos=data.map(function(d){return d.wo;});
+  var minKg=Math.max(0,Math.min.apply(null,kgs)-0.8),maxKg=Math.max.apply(null,kgs)+0.8;
+  var minWo=Math.min.apply(null,wos)-0.5,maxWo=Math.max.apply(null,wos)+0.5;
+  function xp(w){return pad.l+(w-minWo)/(maxWo-minWo)*pw;}function yp(k){return pad.t+(1-(k-minKg)/(maxKg-minKg))*ph;}
+  ctx.strokeStyle='#f3f4f6';ctx.lineWidth=1;
+  for(var i=0;i<=4;i++){var y=pad.t+i*ph/4;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+pw,y);ctx.stroke();ctx.fillStyle='#9ca3af';ctx.font='9px -apple-system';ctx.textAlign='right';ctx.fillText((minKg+(maxKg-minKg)*(1-i/4)).toFixed(1),pad.l-3,y+3);}
+  ctx.beginPath();data.forEach(function(d,i){i===0?ctx.moveTo(xp(d.wo),yp(d.kg)):ctx.lineTo(xp(d.wo),yp(d.kg));});ctx.lineTo(xp(data[data.length-1].wo),pad.t+ph);ctx.lineTo(xp(data[0].wo),pad.t+ph);ctx.closePath();ctx.fillStyle='rgba(29,78,216,0.07)';ctx.fill();
+  ctx.beginPath();ctx.strokeStyle='#1d4ed8';ctx.lineWidth=2.5;ctx.lineJoin='round';data.forEach(function(d,i){i===0?ctx.moveTo(xp(d.wo),yp(d.kg)):ctx.lineTo(xp(d.wo),yp(d.kg));});ctx.stroke();
+  ctx.fillStyle='#6b7280';ctx.font='9px -apple-system';ctx.textAlign='center';ctx.fillText('Lebenswoche',pad.l+pw/2,H-2);
+  ctx.save();ctx.translate(11,pad.t+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('kg',0,0);ctx.restore();
+  data.forEach(function(d){var x=xp(d.wo),y=yp(d.kg);ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle='#1d4ed8';ctx.fill();ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();ctx.fillStyle='#374151';ctx.font='bold 9px -apple-system';ctx.textAlign='center';ctx.fillText(d.kg.toFixed(1),x,y-8);ctx.fillStyle='#9ca3af';ctx.font='8px -apple-system';ctx.fillText('W'+d.wo,x,pad.t+ph+12);});
+}
+
+// ── Einstellungen speichern & Wochenplan aktualisieren ──
+function resetToDefault() {
+  if(!confirm('Wochenplan auf den Standard-Plan für Woche '+CURR_WO+' zurücksetzen? Alle eigenen Änderungen gehen verloren.')) return;
+
+  // Pool neu aus PDF-Basis aufbauen
+  POOL = buildPoolForWeek(CURR_WO);
+  var b = POOL.find(function(x){ return x.isBasis; });
+  SET_BASIS = b ? b.id : '';
+
+  // Gespeicherte Version löschen → nächstes Laden nimmt Basis
+  try { localStorage.removeItem('ozzy_pool_v4'); } catch(e){}
+
+  // Alles neu rendern
+  renderSettings();
+  renderPlan();
+  calc();
+
+  // Button-Feedback
+  var btn = document.getElementById('set-reset-btn');
+  if(btn){
+    btn.innerHTML = '✓ Zurückgesetzt!';
+    btn.style.background = 'var(--orange)';
+    btn.style.color = 'white';
+    setTimeout(function(){
+      btn.innerHTML = '↩ Rückgängig';
+      btn.style.background = 'white';
+      btn.style.color = 'var(--orange)';
+    }, 2000);
+  }
+  showToast('✓ Woche '+CURR_WO+' auf Standard-Plan zurückgesetzt!', 2500);
+}
+
+function saveAndUpdate() {
+  // 1. Pool-Daten dauerhaft speichern
+  saveSettings();
+
+  // 2. Wochenplan komplett neu aus Pool-Daten rendern
+  renderPlan();
+
+  // 3. Einstellungen-Ansicht aktualisieren
+  renderSetMatrix();
+  renderSetSummary();
+
+  // 4. Button kurz grün zeigen
+  var btn = document.getElementById('set-save-btn');
+  if(btn) {
+    btn.innerHTML = '✓ Gespeichert!';
+    btn.style.background = 'var(--green)';
+    btn.style.transform = 'scale(0.97)';
+    setTimeout(function(){
+      btn.innerHTML = '💾 Speichern und aktualisieren';
+      btn.style.background = 'var(--blue)';
+      btn.style.transform = '';
+    }, 1500);
+  }
+
+  // 5. Wochenplan neu bauen + zum Plan-Tab wechseln
+  setTimeout(function(){
+    renderPlan();
+    showTab('plan', 1);
+    showToast('✓ Wochenplan aktualisiert!', 2500);
+  }, 500);
+}
+
+// ═══════════════ INIT ═══════════════
+loadSettings();
+updateWoDisplay();
+calc();
+renderPlan();        // Wochenplan beim Start aus Pool generieren
+renderHistory();
+setInterval(function(){updateWoDisplay();calc();},3600000);
+window.addEventListener('resize',function(){if(hist.length)drawChart(hist);});
+</script>
+</body>
+</html>
